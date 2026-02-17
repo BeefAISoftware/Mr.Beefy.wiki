@@ -1,5 +1,3 @@
-# Status
-
 ## Completed
 - Wiki structure created  
 - Sidebar navigation implemented  

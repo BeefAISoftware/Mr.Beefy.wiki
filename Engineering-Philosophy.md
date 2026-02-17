@@ -1,5 +1,3 @@
-# Engineering Philosophy
-
 Jordan’s engineering philosophy is built on the following principles:
 
 ## Documentation-First Design

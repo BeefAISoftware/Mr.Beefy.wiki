@@ -1,5 +1,3 @@
-# Certifications
-
 ## AWS
 - AWS Certified AI Practitioner
 - AWS Certified Cloud Practitioner (In progress)

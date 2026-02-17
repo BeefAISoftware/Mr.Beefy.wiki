@@ -1,5 +1,3 @@
-# Career Summary
-
 Jordan Oberrath is a Senior Software Engineer with over 13 years of experience
 in DevOps, cloud automation, backend engineering, and distributed systems. His
 career spans enterprise-scale CI/CD platforms, infrastructure-as-code

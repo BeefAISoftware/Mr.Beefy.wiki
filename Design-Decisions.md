@@ -1,5 +1,3 @@
-# Design Decisions
-
 ## AWS Bedrock as the AI Platform
 Chosen for its managed model hosting, agent orchestration, and integrated
 Knowledge Bases.

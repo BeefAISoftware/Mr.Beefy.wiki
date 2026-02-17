@@ -1,5 +1,3 @@
-# Skills
-
 ## Cloud & DevOps
 - Azure DevOps (expert)
 - AWS (Bedrock, Lambda, API Gateway, S3, CloudFront)

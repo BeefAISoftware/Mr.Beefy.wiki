@@ -1,5 +1,3 @@
-# Goals
-
 ## Short-Term Goals
 - Complete the Mr. Beefy AI agent architecture and deployment
 - Build automated wiki → knowledge extraction pipeline

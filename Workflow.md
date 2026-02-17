@@ -1,5 +1,3 @@
-# Workflow
-
 ## Documentation Flow
 1. Jordan updates the GitHub wiki.  
 2. A GitHub Action detects changes.  

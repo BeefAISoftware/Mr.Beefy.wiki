@@ -1,5 +1,3 @@
-# Architecture
-
 The **Mr. Beefy** system is built as a serverless, cost-efficient AI platform
 running on AWS Bedrock. It uses a retrieval-augmented generation (RAG)
 architecture backed by a GitHub wiki as the single source of truth.

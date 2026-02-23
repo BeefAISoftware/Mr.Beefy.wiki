@@ -1,24 +1,242 @@
-## Cloud & DevOps
-- Azure DevOps (expert)
-- AWS (Bedrock, Lambda, API Gateway, S3, CloudFront)
-- Infrastructure-as-Code (Terraform, Bicep, ARM, CloudFormation)
-- CI/CD automation and pipeline design
-- Containerization and orchestration (Docker, Kubernetes fundamentals)
+# **🧩 Skills — Jordan Oberrath**  
+*A complete, structured inventory of technical, architectural, operational, and leadership skills*
 
-## Backend Engineering
-- .NET and C#
-- Python scripting
-- Distributed systems design
-- API development and integration
+---
 
-## AI & ML Foundations
-- Retrieval-Augmented Generation (RAG)
-- AWS Bedrock Agents and Knowledge Bases
-- Python-based ML experimentation
-- GPU-based model testing (ComfyUI, LTX-Video, MusicGen)
+# **1. Distributed Systems & Backend Engineering**
 
-## Engineering Practices
-- Documentation-driven development
-- Cost-optimized architecture design
-- Troubleshooting in cloud and containerized environments
-- Mentoring and technical leadership
+### **Core Backend Development**
+- C#, .NET, .NET Core, ASP.NET Core  
+- REST API design and implementation  
+- Microservices and modular backend architectures  
+- Event‑driven and message‑driven systems  
+- High‑throughput, low‑latency backend design  
+- SQL Server (advanced), NoSQL concepts  
+- Data modeling, indexing, performance tuning  
+- SOA patterns and enterprise service architectures  
+
+### **Messaging & Integration**
+- HL7 integrations  
+- NServiceBus  
+- Distributed messaging patterns  
+- Event sourcing and pub/sub concepts  
+- Experience adjacent to Kafka‑style architectures  
+
+### **Enterprise Backend Systems**
+- Multi‑service orchestration  
+- API versioning and governance  
+- Backend reliability engineering  
+- Feature‑flag integration (LaunchDarkly)  
+- Rollout safety and progressive delivery  
+
+---
+
+# **2. Cloud, Infrastructure, and Platform Engineering**
+
+### **Cloud Platforms**
+- Azure (AKS, App Service, API Management, Functions, SQL Database)  
+- Cloud‑agnostic patterns applicable to AWS/GCP  
+- AWS (Bedrock, Lambda, API Gateway, CloudFront, S3, IAM, Route53, ACM)  
+
+### **Containerization & Orchestration**
+- Docker  
+- Kubernetes  
+- OpenShift  
+- Containerized production workloads  
+- Deployment automation for container platforms  
+
+### **Infrastructure‑as‑Code (IaC)**
+- Bicep  
+- ARM templates  
+- Terraform concepts and patterns  
+- Modular IaC design  
+- Environment provisioning and configuration governance  
+- Cloud resource automation and lifecycle management  
+
+### **Cloud Governance & Operations**
+- Identity and access management  
+- Environment standardization  
+- Configuration enforcement  
+- Cloud security posture awareness  
+
+---
+
+# **3. DevOps, CI/CD, and Automation**
+
+### **CI/CD Platform Engineering**
+- Azure DevOps Pipelines (YAML, templates, reusable modules)  
+- GitHub Actions  
+- Release orchestration and deployment automation  
+- Rollback strategies and safe deployment patterns  
+- Artifact management and versioning  
+
+### **Automation & Scripting**
+- PowerShell  
+- Bash  
+- Azure CLI  
+- Python (automation + ML experimentation)  
+
+### **Operational Excellence**
+- Monitoring and diagnostics  
+- Incident response and on‑call readiness  
+- Root‑cause analysis  
+- Production support for real‑time systems  
+- Observability design (logs, metrics, traces)  
+
+---
+
+# **4. AI Infrastructure & Serverless Engineering**
+
+### **AI Platform Engineering**
+- AWS Bedrock Agents  
+- AWS Bedrock Knowledge Bases  
+- Retrieval‑augmented generation (RAG) patterns  
+- Vector store architecture (S3 Vector Store)  
+- Embedding models (Titan V2)  
+- Foundation model integration (Nova Pro)  
+
+### **Serverless Architecture**
+- AWS Lambda (Node.js)  
+- API Gateway (HTTP API)  
+- CloudFront routing and behaviors  
+- S3 static hosting with OAC  
+- Serverless security and IAM boundary design  
+
+### **AI System Design**
+- Agent lifecycle management  
+- KB ingestion pipelines  
+- Multi‑layered serverless architectures  
+- Frontend → CloudFront → API Gateway → Lambda → Bedrock flows  
+- Deterministic, reproducible AI infrastructure  
+
+---
+
+# **5. Frontend & UI Integration**
+
+### **Frontend Technologies**
+- Razor Pages  
+- ASP.NET Core MVC  
+- React (SPA architecture)  
+- TypeScript/JavaScript fundamentals  
+- UI integration with serverless backends  
+- API consumption and state management  
+
+### **Frontend Infrastructure**
+- S3 static hosting  
+- CloudFront CDN distribution  
+- TLS, caching, routing, and behavior configuration  
+- CORS and security headers  
+
+---
+
+# **6. Observability, Diagnostics & Reliability**
+
+### **Observability**
+- Logging strategies  
+- Metrics and dashboards  
+- Distributed tracing concepts  
+- CloudWatch logs and API Gateway execution logs  
+- Azure Monitor, App Insights  
+
+### **Reliability Engineering**
+- Rollout safety (LaunchDarkly)  
+- Progressive delivery  
+- Failure isolation  
+- High‑availability patterns  
+- Diagnostics for distributed systems  
+
+---
+
+# **7. Leadership, Collaboration & Architecture**
+
+### **Technical Leadership**
+- Mentoring senior and mid‑level engineers  
+- Leading platform adoption initiatives  
+- Driving architectural decisions across teams  
+- Establishing engineering standards and patterns  
+
+### **Cross‑Team Collaboration**
+- Working with DevOps, cloud, product, and security teams  
+- Coordinating across backend, frontend, and infrastructure groups  
+- Translating business requirements into technical architecture  
+
+### **Documentation & SDLC Discipline**
+- Architecture documentation  
+- Design decision records  
+- Workflow and governance documentation  
+- Structured, maintainable SDLC practices  
+
+---
+
+# **8. Machine Learning & Continuous Learning**
+
+### **ML & AI Foundations**
+- AWS Certified AI Practitioner  
+- Studying for AWS Machine Learning Engineer – Associate  
+- Ongoing ML and PyTorch study  
+- Understanding of ML workflows, model evaluation, and data preparation  
+
+### **AI Engineering Expansion**
+- Building AI‑native systems  
+- Integrating LLMs into production environments  
+- Designing retrieval pipelines and agent workflows  
+
+---
+
+# **9. Specialized Project Experience**
+
+### **Distributed Platform & IaC Automation**
+- Built automation tooling using Bicep, ARM, PowerShell, Bash, Azure CLI  
+- Provisioned distributed cloud environments  
+- Enforced configuration standards  
+- Reduced operational overhead across engineering teams  
+
+### **Enterprise CI/CD Platform**
+- Designed reusable Azure DevOps YAML templates  
+- Standardized deployment patterns  
+- Improved reliability and onboarding speed  
+
+### **Feature‑Flag Platform Enablement**
+- Built Angular/.NET wrappers and API services for LaunchDarkly  
+- Enabled safe rollouts and real‑time visibility  
+- Standardized feature‑flag usage across distributed systems  
+
+### **Containerized Production Systems**
+- Supported Docker, Kubernetes, and OpenShift workloads  
+- Improved reliability and performance for mission‑critical services  
+
+### **AI Agent Platform (Mr. Beefy)**
+- Architected a full serverless AI platform  
+- Built Bedrock Agent + KB + vector store integration  
+- Designed CloudFront → API Gateway → Lambda → Bedrock flow  
+- Implemented IaC + CI/CD automation  
+- Created a complete documentation and governance system  
+
+### **Oberrath Farms Website (Azure‑Hosted .NET Razor + SQL Server)**
+- Built a full .NET Razor Pages website for Oberrath Farms  
+- Designed SQL Server backend for content, inventory, and farm operations  
+- Hosted on Azure App Service with Azure SQL Database  
+- Implemented authentication, data models, and admin workflows  
+- Managed deployment, hosting, and long‑term maintenance  
+
+### **Personal Finances App (ASP.NET Core Razor + API + EF Core)**
+- Built and maintained a personal finance management system since 2012  
+- ASP.NET Core Razor frontend + REST API backend  
+- EF Core data access with SQL Server  
+- Tracks budgets, expenses, income, and financial history  
+- Continuously enhanced for over a decade  
+- Demonstrates long‑term ownership, iterative improvement, and full‑stack capability  
+
+---
+
+# **10. Soft Skills & Professional Strengths**
+
+- Strong architectural reasoning  
+- Empirical, evidence‑based debugging  
+- Clear communication and documentation  
+- High ownership and accountability  
+- Adaptability and rapid learning  
+- Ability to balance technical depth with delivery speed  
+- Leadership through clarity, structure, and mentorship  
+
+---

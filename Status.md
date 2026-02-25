@@ -185,3 +185,208 @@ And I can do it under pressure, with a full life, and still deliver something in
 That’s the real story of Mr. Beefy.
 
 ---
+
+# **📚 Knowledge Base Ingestion Pipeline (Dedicated Workflow)**
+
+## **Overview**
+The platform now includes a **standalone Knowledge Base ingestion pipeline** that operates independently from the backend deployment workflow. While the backend still performs a KB ingestion as part of a full system rollout, the new dedicated pipeline allows documentation updates to be ingested without requiring a backend deploy. This separation dramatically improves iteration speed, safety, and clarity across the system.
+
+---
+
+# **🎯 Why This Pipeline Exists**
+Previously, the only way to refresh the Knowledge Base was to run the backend deployment pipeline. This created several problems:
+
+- Documentation changes required a full backend deploy  
+- Ingestion was tightly coupled to Terraform outputs  
+- Failures in the KB ingest path could block backend releases  
+- The KB could not be updated independently or frequently  
+
+The new pipeline solves all of these issues by giving the KB its own lifecycle.
+
+---
+
+# **⚙️ How the System Works Now**
+
+## **1. Backend still performs ingestion — but only during deploys**
+The backend pipeline continues to:
+
+- Deploy infrastructure  
+- Publish the knowledge bucket name to SSM  
+- Associate the KB with the agent  
+- Trigger a full ingestion as part of a release  
+
+This ensures that every backend deploy results in a fully refreshed KB.
+
+**But this is no longer the only ingestion path.**
+
+---
+
+## **2. The dedicated KB pipeline handles ingestion between deploys**
+This new pipeline is intentionally minimal and focused:
+
+### **Inputs**
+- `/knowledge` directory  
+- SSM parameter: `mrbeefy.kb.bucket_name`  
+- SSM parameter: KB ID  
+
+### **Actions**
+- Syncs knowledge files → S3 (non‑destructive)  
+- Triggers a Bedrock KB ingestion job  
+- Waits for ingestion to complete  
+- Reports success/failure  
+
+### **Outputs**
+- Updated embeddings  
+- Updated vector index  
+- A refreshed KB without touching backend infrastructure  
+
+---
+
+# **🔄 Why Both Pipelines Trigger Ingestion**
+
+### **Backend ingestion**
+- Ensures the KB is always correct after infra changes  
+- Guarantees the KB is aligned with the deployed agent  
+- Acts as a safety net during releases  
+
+### **Dedicated KB ingestion**
+- Allows rapid iteration on documentation  
+- Avoids unnecessary backend deploys  
+- Keeps the KB fresh even when the backend is stable  
+- Reduces risk by isolating ingestion failures from backend releases  
+
+Together, they create a **dual‑path ingestion model**:
+
+- **Backend deploy → full system refresh**  
+- **KB pipeline → documentation‑only refresh**  
+
+This mirrors real‑world AI infra patterns where knowledge updates and infrastructure updates move at different speeds.
+
+---
+
+# **🚀 Impact**
+The addition of the dedicated KB ingestion pipeline provides:
+
+- Faster documentation iteration  
+- Safer ingestion cycles  
+- Clear separation of concerns  
+- Reduced coupling between infra and knowledge  
+- A more resilient and maintainable architecture  
+
+The backend still owns ingestion during deploys, but the KB pipeline now owns ingestion during day‑to‑day updates — exactly the right division of responsibilities.
+
+---
+
+# **🖥️ Frontend UI Updates**
+
+## **Overview**
+The frontend has evolved from a minimal prototype into a polished, production‑quality chat interface that reflects the engineering philosophy behind Mr. Beefy. The UI now supports rich agent responses, improved interaction patterns, and a cohesive visual design aligned with the rest of the platform.
+
+---
+
+# **✨ Major Improvements**
+
+## **1. Markdown Rendering for Agent Responses**
+The UI now uses a Markdown renderer to display assistant messages. This enables:
+
+- **Bold and italic text**
+- **Headings**
+- **Lists**
+- **Multi‑paragraph responses**
+- **Code blocks**
+- **Readable formatting for long answers**
+
+This dramatically improves clarity and makes the agent feel more expressive and professional.
+
+---
+
+## **2. Auto‑Scrolling Message Container**
+A new scroll anchor ensures the chat always snaps to the latest message. This mirrors modern messaging apps and prevents the user from manually scrolling after every response.
+
+- Smooth scroll behavior  
+- No layout jumpiness  
+- Works for both user and assistant messages  
+
+---
+
+## **3. Improved Input Experience**
+The message input area has been rebuilt for a more natural chat workflow:
+
+- **Enter → send**
+- **Shift+Enter → newline**
+- **Auto‑resizing textarea** that grows with content
+- **Consistent padding and spacing**
+- **Predictable keyboard behavior**
+
+This makes the UI feel responsive and intuitive during longer prompts.
+
+---
+
+## **4. Message Bubble Redesign**
+User and assistant messages now have distinct, polished visual treatments:
+
+### **User Messages**
+- Right‑aligned  
+- Soft blue bubble  
+- High‑contrast text  
+- Subtle shadow  
+
+### **Assistant Messages**
+- Left‑aligned  
+- Warm white bubble  
+- Clean typography  
+- Balanced spacing  
+
+Both bubble types support Markdown formatting and long‑form content.
+
+---
+
+## **5. Glassy, Modern Chat Container**
+The chat box now matches the aesthetic of the rest of the site:
+
+- Semi‑transparent background  
+- Subtle blur effect  
+- Rounded corners  
+- Soft shadows  
+- Harmonized with the dark content card  
+
+This creates a cohesive visual identity across the entire page.
+
+---
+
+## **6. Updated Scrollbar Styling**
+The message container now uses a minimal, modern scrollbar:
+
+- Narrow width  
+- Soft white thumb  
+- Rounded edges  
+- Non‑intrusive appearance  
+
+This keeps the UI clean while still providing usability.
+
+---
+
+## **7. Unified Color and Typography System**
+The chat UI now inherits the same design language as the rest of the platform:
+
+- Consistent font stack  
+- Harmonized color palette  
+- Balanced spacing and margins  
+- Improved readability on dark backgrounds  
+
+This makes the UI feel like a first‑class part of the Mr. Beefy experience.
+
+---
+
+# **🚀 Impact**
+These updates transform the frontend from a functional prototype into a polished, user‑friendly interface:
+
+- Better readability for complex agent responses  
+- More natural input behavior  
+- Aesthetic consistency across the entire site  
+- A chat experience that feels intentional and product‑ready  
+- Stronger alignment with the platform’s engineering philosophy  
+
+The UI is now ready for future enhancements like streaming responses, typing indicators, and agent‑side metadata visualization.
+
+---

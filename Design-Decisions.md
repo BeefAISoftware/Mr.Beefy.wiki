@@ -305,20 +305,155 @@ Ensures:
 
 ---
 
-# **11. Summary of Design Philosophy**
+# **11. Knowledge Base Lifecycle Design Decisions**
 
-The final architecture reflects a set of deliberate choices:
+## **11.1 Dual‑Path Ingestion Model**
+The system now supports two ingestion paths:
 
-- Keep infrastructure declarative  
-- Keep dynamic state out of Terraform  
-- Keep Lambda thin  
-- Let Bedrock handle intelligence  
-- Let CloudFront handle routing  
-- Let CI/CD handle lifecycle  
-- Keep the API surface minimal  
-- Keep the system secure by default  
-- Keep the architecture simple, scalable, and maintainable  
+1. **Backend Deployment Ingestion**  
+   - Runs automatically during backend deploys  
+   - Ensures the KB is refreshed whenever infrastructure or agent configuration changes  
+   - Acts as a safety net to guarantee consistency after releases  
 
-This design is robust, cost-efficient, and ready for long-term evolution.
+2. **Dedicated KB Ingestion Pipeline**  
+   - Runs independently of backend deploys  
+   - Allows documentation updates to be ingested without requiring a backend rollout  
+   - Provides a safe, isolated ingestion workflow  
+
+This separation reflects the reality that **knowledge evolves faster than infrastructure**.
+
+---
+
+## **11.2 Why a Separate KB Pipeline Was Introduced**
+Originally, KB ingestion was tied to backend deployments. This created friction:
+
+- Documentation updates required a full backend deploy  
+- KB ingestion failures could block infrastructure releases  
+- Terraform outputs were tightly coupled to ingestion  
+- No safe way to update the KB independently  
+
+The dedicated pipeline resolves these issues by giving the KB its own lifecycle.
+
+---
+
+## **11.3 SSM as the Source of Truth**
+The backend pipeline now publishes:
+
+- KB bucket name  
+- KB ID  
+
+…into SSM parameters.
+
+The KB pipeline reads these values at runtime, ensuring:
+
+- No Terraform coupling  
+- No querying the KB for data source ARNs  
+- No brittle assumptions about resource recreation  
+- A stable, explicit contract between pipelines  
+
+SSM becomes the **canonical interface** between backend deploys and KB ingestion.
+
+---
+
+## **11.4 Non‑Destructive S3 Sync**
+The KB pipeline intentionally avoids destructive sync flags.
+
+This prevents:
+
+- Metadata loss  
+- Embedding corruption  
+- Ingestion failures caused by missing files  
+
+Only new or updated files are uploaded, preserving the integrity of the vector store.
+
+---
+
+## **11.5 Explicit, Isolated Ingestion Jobs**
+The KB pipeline triggers ingestion directly via the Bedrock API.
+
+This ensures:
+
+- Deterministic ingestion  
+- Clear failure boundaries  
+- No interference with backend deploys  
+- A clean, minimal workflow focused solely on knowledge updates  
+
+The backend still performs ingestion during deploys, but the KB pipeline owns ingestion during day‑to‑day updates.
+
+---
+
+# **12. Frontend UI Design Decisions**
+
+## **12.1 Rich Response Rendering**
+Markdown rendering was added to support:
+
+- Bold  
+- Lists  
+- Headings  
+- Multi‑paragraph responses  
+
+This improves readability and matches modern LLM output patterns.
+
+---
+
+## **12.2 Auto‑Scrolling**
+The chat now scrolls automatically to the latest message, improving conversational flow and eliminating manual scrolling after long responses.
+
+---
+
+## **12.3 Improved Input Behavior**
+The input box now supports:
+
+- Enter → send  
+- Shift+Enter → newline  
+- Auto‑resizing  
+
+These changes align with modern chat UX expectations and make multi‑line prompts natural to write.
+
+---
+
+## **12.4 Message Bubble Redesign**
+User and assistant messages now have distinct, polished visual treatments:
+
+- Clear speaker separation  
+- High readability  
+- Soft shadows and rounded corners  
+- Harmonized color palette  
+
+This makes the chat feel intentional and professional.
+
+---
+
+## **12.5 Glassy, Cohesive Chat Container**
+The chat UI now matches the aesthetic of the rest of the site, using:
+
+- Semi‑transparent backgrounds  
+- Blur effects  
+- Rounded corners  
+- Soft shadows  
+
+This creates a unified visual identity across the entire page.
+
+---
+
+## **12.6 Minimal Scrollbar**
+A modern, unobtrusive scrollbar improves visual polish without sacrificing usability.
+
+---
+
+# **13. Final Summary**
+
+The completed architecture reflects a coherent set of engineering principles and the mature system that emerged from them. Every layer of Mr. Beefy was shaped by intentional choices: keeping infrastructure declarative, keeping dynamic state out of Terraform, minimizing Lambda responsibilities, letting Bedrock handle intelligence, routing everything through CloudFront, and using CI/CD to manage all lifecycle operations. These principles ensured a system that is simple, explicit, secure by default, and easy to evolve.
+
+The resulting platform is now fully aligned with those goals:
+
+- **Infrastructure** remains declarative, stable, and reproducible  
+- **Dynamic operations** such as agent aliasing and KB ingestion are handled cleanly by CI/CD  
+- **Knowledge ingestion** is decoupled, safe, and independently deployable through a dedicated pipeline  
+- **The frontend** is polished, expressive, and aligned with modern chat UX patterns  
+- **The agent** is backed by a reliable retrieval pipeline and high‑quality embeddings  
+- **The system** as a whole is maintainable, cost‑efficient, and ready for long‑term evolution  
+
+This final summary closes the document and captures both the philosophy that guided the architecture and the production‑ready system that resulted from it.
 
 ---

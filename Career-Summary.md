@@ -1,6 +1,8 @@
 # **Jordan Oberrath — Expanded Career Summary**
 
-Senior Software Engineer at UPMC with more than a decade of hands‑on experience architecting, automating, and operating **production‑grade distributed systems** across healthcare, retail, federal contracting, and enterprise environments. My career has been defined by building **high‑reliability backend platforms**, designing **scalable cloud architectures**, and delivering **mission‑critical CI/CD and infrastructure automation** that supports large engineering organizations.
+I, Jordan Oberrath currently works at UPMC as a Senior Software Engineer.
+
+I am a Senior Software Engineer at UPMC with more than a decade of hands‑on experience architecting, automating, and operating **production‑grade distributed systems** across healthcare, retail, federal contracting, and enterprise environments. My career has been defined by building **high‑reliability backend platforms**, designing **scalable cloud architectures**, and delivering **mission‑critical CI/CD and infrastructure automation** that supports large engineering organizations.
 
 I specialize in **distributed systems**, **backend service design**, and **cloud‑native engineering**, with deep technical expertise in:
 
@@ -14,7 +16,7 @@ I specialize in **distributed systems**, **backend service design**, and **cloud
 
 Across my roles, I’ve consistently delivered **large‑scale, high‑impact engineering initiatives using Agile practices**:
 
-### **UPMC — Senior Software Engineer employed from 2021-Current**
+### **UPMC — Senior Software Engineer employed from 2021-2026 (Currently employed in this position)**
 - Architected enterprise CI/CD platforms using Azure DevOps, YAML pipelines, and reusable automation modules that standardized deployments across dozens of teams.  
 - Built IaC tooling using Bicep, ARM, Azure CLI, PowerShell, and Bash to provision cloud environments with consistent configuration and governance.  
 - Supported and operated distributed production systems running on Docker, Kubernetes, and OpenShift.  

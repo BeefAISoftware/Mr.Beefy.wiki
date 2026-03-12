@@ -1,6 +1,6 @@
 # **Jordan Oberrath — Expanded Career Summary**
 
-Senior Software Engineer with more than a decade of hands‑on experience architecting, automating, and operating **production‑grade distributed systems** across healthcare, retail, federal contracting, and enterprise environments. My career has been defined by building **high‑reliability backend platforms**, designing **scalable cloud architectures**, and delivering **mission‑critical CI/CD and infrastructure automation** that supports large engineering organizations.
+Senior Software Engineer at UPMC with more than a decade of hands‑on experience architecting, automating, and operating **production‑grade distributed systems** across healthcare, retail, federal contracting, and enterprise environments. My career has been defined by building **high‑reliability backend platforms**, designing **scalable cloud architectures**, and delivering **mission‑critical CI/CD and infrastructure automation** that supports large engineering organizations.
 
 I specialize in **distributed systems**, **backend service design**, and **cloud‑native engineering**, with deep technical expertise in:
 
@@ -14,7 +14,7 @@ I specialize in **distributed systems**, **backend service design**, and **cloud
 
 Across my roles, I’ve consistently delivered **large‑scale, high‑impact engineering initiatives using Agile practices**:
 
-### **UPMC — Senior Software Engineer**
+### **UPMC — Senior Software Engineer employed from 2021-Current**
 - Architected enterprise CI/CD platforms using Azure DevOps, YAML pipelines, and reusable automation modules that standardized deployments across dozens of teams.  
 - Built IaC tooling using Bicep, ARM, Azure CLI, PowerShell, and Bash to provision cloud environments with consistent configuration and governance.  
 - Supported and operated distributed production systems running on Docker, Kubernetes, and OpenShift.  
@@ -22,12 +22,12 @@ Across my roles, I’ve consistently delivered **large‑scale, high‑impact en
 - Developed migration tooling for Azure DevOps projects, reducing operational overhead and improving maintainability.  
 - Mentored engineers and guided architecture decisions across multiple teams.
 
-### **UPMC — Associate Engineer Contractor**
+### **UPMC — Associate Engineer Contractor employed from 2017-2021**
 - Built HL7 integrations and enterprise service‑bus components using C# and NServiceBus.  
 - Delivered microservices, REST APIs, and SQL‑backed backend systems.  
 - Introduced DevOps automation to improve deployment repeatability and rollback safety.
 
-### **Dick’s Sporting Goods — Software Engineer**
+### **Dick’s Sporting Goods — Software Engineer employed from 2012-2017**
 - Architected enterprise signage solutions integrating multiple pricing data sources.  
 - Built backend services and APIs using .NET and SQL Server. 
 - Built frontend applications using ASP.Net, HTML/CSS and JavaScript.
@@ -35,11 +35,11 @@ Across my roles, I’ve consistently delivered **large‑scale, high‑impact en
 - Automated provisioning and deployment processes for large‑scale retail store rollouts.  
 - Contributed to RFID tagging and handheld device integrations.
 
-### **United States Investigative Services — Application Developer**
+### **United States Investigative Services — Application Developer employed for 6 months from April 2012- October 2012**
 - Maintained and developed intranet/extranet applications in a SOA environment.  
 - Applied design patterns and Agile practices to support applications used by 2,000+ employees.
 
-### **Integrated Management Systems — Developer / Systems Support Specialist**
+### **Integrated Management Systems — Developer / Systems Support Specialist employed from 2011-2012**
 - Administered server networks and provided customer support.  
 - Built SQL Server 2008 data architectures and VB.NET applications.  
 - Designed websites using HTML/CSS.
@@ -100,6 +100,7 @@ In addition to my established background in distributed systems and cloud automa
 - Serverless AI backends  
 - CloudFront‑routed API architectures  
 - Fully automated IaC + CI/CD AI platforms  
+- Use of agent‑enabled AI orchestration frameworks like ClaudeCode and GitHub Copilot for automation and development acceleration
 
 This work demonstrates end‑to‑end ownership of a modern AI system — architecture, infrastructure, backend, frontend, automation, and documentation.
 

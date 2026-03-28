@@ -6,7 +6,7 @@
 # **1. Distributed Systems & Backend Engineering**
 
 ### **Core Backend Development**
-- C#, .NET, .NET Core, ASP.NET Core  
+- C#, .NET (explicit experience with .NET 6/7/8 and .NET Framework), ASP.NET Core  
 - REST API design and implementation  
 - Microservices and modular backend architectures  
 - Event‑driven and message‑driven systems  
@@ -34,9 +34,9 @@
 # **2. Cloud, Infrastructure, and Platform Engineering**
 
 ### **Cloud Platforms**
-- Azure (AKS, App Service, API Management, Functions, SQL Database)  
+- Azure (App Service, API Management, Functions, Container Apps, Azure SQL, Cosmos DB, Data Factory, Service Bus, Key Vault)  
 - Cloud‑agnostic patterns applicable to AWS/GCP  
-- AWS (Bedrock, Lambda, API Gateway, CloudFront, S3, IAM, Route53, ACM)  
+- AWS (Bedrock, Lambda, API Gateway, CloudFront OAC, S3, SNS/SQS, DynamoDB, OpenSearch, Step Functions, SageMaker, Bedrock Agents)  
 
 ### **Containerization & Orchestration**
 - Docker  
@@ -49,6 +49,7 @@
 - Bicep  
 - ARM templates  
 - Terraform concepts and patterns  
+- CDK / CloudFormation  
 - Modular IaC design  
 - Environment provisioning and configuration governance  
 - Cloud resource automation and lifecycle management  
@@ -74,6 +75,7 @@
 - PowerShell  
 - Bash  
 - Azure CLI  
+- AWS CLI  
 - Python (automation + ML experimentation)  
 
 ### **Operational Excellence**
@@ -93,12 +95,12 @@
 - Retrieval‑augmented generation (RAG) patterns  
 - Vector store architecture (S3 Vector Store)  
 - Embedding models (Titan V2)  
-- Foundation model integration (Nova Pro)  
+- Foundation model integration (Nova Pro, SageMaker models)  
 
 ### **Serverless Architecture**
-- AWS Lambda (Node.js)  
+- AWS Lambda (Node.js / Python)  
 - API Gateway (HTTP API)  
-- CloudFront routing and behaviors  
+- CloudFront routing and behaviors (OAC)  
 - S3 static hosting with OAC  
 - Serverless security and IAM boundary design  
 
@@ -176,8 +178,7 @@
 - Ongoing ML and PyTorch study  
 - Understanding of ML workflows, model evaluation, and data preparation  
 
-### **AI Engineering Expansion**
-- Building AI‑native systems  
+### **AI Engineering Expansion**n- Building AI‑native systems  
 - Integrating LLMs into production environments  
 - Designing retrieval pipelines and agent workflows  
 
@@ -238,5 +239,15 @@
 - Adaptability and rapid learning  
 - Ability to balance technical depth with delivery speed  
 - Leadership through clarity, structure, and mentorship  
+
+---
+
+# **11. Tools, Platforms & Supporting Technologies**
+
+- GitHub, Git, Azure DevOps, CodeCommit
+- IIS, Windows Server, SQL Server Management Studio
+- PDF generation pipelines, metadata‑driven rendering systems
+- RFID workflows, mobile device integrations
+- LaunchDarkly, monitoring and observability tooling
 
 ---

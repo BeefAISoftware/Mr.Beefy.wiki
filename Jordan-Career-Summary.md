@@ -24,13 +24,12 @@ Jordan Oberrath has worked at the following companies:
 
 | Employer | Title | Years |
 |---|---|---|
-| **UPMC** | Senior Software Engineer | 2021 – present (currently employed) |
-| **UPMC** | Associate Engineer Contractor | 2017 – 2021 |
-| **Dick’s Sporting Goods** | Software Engineer | 2012 – 2017 |
-| **United States Investigative Services (USIS)** | Application Developer | April 2012 – October 2012 |
-| **Integrated Management Systems** | Developer / Systems Support Specialist | 2011 – 2012 |
+| **UPMC** | Senior Software Engineer | Aug 2017 – present (currently employed) |
+| **Dick’s Sporting Goods** | Software Engineer | Oct 2012 – Aug 2017 |
+| **United States Investigative Services (USIS)** | Application Developer | Apr 2012 – Oct 2012 |
+| **Integrated Management Systems** | Developer / Systems Support Specialist | Apr 2011 – Apr 2012 |
 
-Jordan has over 14 years of professional software engineering experience. His current and most recent employer is **UPMC**, where he has worked since 2017 (first as a contractor, then as a full-time Senior Software Engineer since 2021). Before UPMC, Jordan worked at **Dick’s Sporting Goods** from 2012 to 2017. Earlier in his career he held roles at **United States Investigative Services** and **Integrated Management Systems**.
+Jordan has over 14 years of professional software engineering experience. His current and most recent employer is **UPMC**, where he has worked since August 2017. Before UPMC, Jordan worked at **Dick’s Sporting Goods** from October 2012 to August 2017. Earlier in his career he held roles at **United States Investigative Services** and **Integrated Management Systems**.
 
 ---
 
@@ -79,36 +78,96 @@ Once the vendor provided a patched version of the library, we ran our penetratio
 
 The permanent fix was ultimately a combination of updating the third‑party library, improving our load‑testing practices, and tightening our monitoring around temp‑file usage and resource exhaustion. It was a classic example of a distributed system failure where the symptoms pointed everywhere except the true root cause.
 
-### **UPMC — Senior Software Engineer employed from 2021-2026 (Currently employed in this position)**
-- Architected enterprise CI/CD platforms using Azure DevOps, YAML pipelines, and reusable automation modules that standardized deployments across dozens of teams.  
-- Built IaC tooling using Bicep, ARM, Azure CLI, PowerShell, and Bash to provision cloud environments with consistent configuration and governance.  
-- Supported and operated distributed production systems running on Docker, Kubernetes, and OpenShift.  
-- Owned LaunchDarkly integrations, enabling safe rollouts, real‑time visibility, and consistent feature‑flag usage across backend services.  
-- Developed migration tooling for Azure DevOps projects, reducing operational overhead and improving maintainability.  
-- Mentored engineers and guided architecture decisions across multiple teams.
+---
 
-### **UPMC — Associate Engineer Contractor employed from 2017-2021**
-- Built HL7 integrations and enterprise service‑bus components using C# and NServiceBus.  
-- Delivered microservices, REST APIs, and SQL‑backed backend systems.  
-- Introduced DevOps automation to improve deployment repeatability and rollback safety.
+## UPMC — Senior Software Engineer
+**Aug 2017 – Present (currently employed)**
 
-### **Dick’s Sporting Goods — Software Engineer employed from 2012-2017**
-- Architected enterprise signage solutions integrating multiple pricing data sources.  
-- Built backend services and APIs using .NET and SQL Server. 
-- Built frontend applications using ASP.Net, HTML/CSS and JavaScript.
-- Built mobile applications using for Android and Windows handheld devices.
-- Automated provisioning and deployment processes for large‑scale retail store rollouts.  
-- Contributed to RFID tagging and handheld device integrations.
+### SaaS Platform & Product Context
+- Contributed to the architecture and development of a multi‑tenant SaaS platform used by healthcare providers and patients to share, view, and manage medical information.
+- Ensured backend services, APIs, and integrations met the reliability, scalability, and data‑integrity requirements expected of a healthcare‑grade SaaS offering.
 
-### **United States Investigative Services — Application Developer employed for 6 months from April 2012- October 2012**
-- Maintained and developed intranet/extranet applications in a SOA environment.  
-- Applied design patterns and Agile practices to support applications used by 2,000+ employees.
+### Distributed Systems & Integration Architecture
+- Built HL7 integrations and enterprise service‑bus components using C# and NServiceBus, supporting high‑volume, distributed messaging across clinical systems.
+- Supported distributed integration patterns across healthcare systems, improving reliability and reducing coupling between upstream and downstream services.
+- Developed API and service‑to‑service communication patterns that improved consistency and reduced integration friction across teams.
 
-### **Integrated Management Systems — Developer / Systems Support Specialist employed from 2011-2012**
-- Administered server networks and provided customer support.  
-- Built SQL Server 2008 data architectures and VB.NET applications.  
-- Designed websites using HTML/CSS.
-- Ported legacy Cobol applications to .NET and SQL Server.
+### Architecture, Modernization & Scalability
+- Decoupled a legacy monolith into independently deployable Business Capabilities, each delivered through vertical repositories containing their own database, services, APIs, UI, and automated tests — improving scalability, maintainability, and deployment safety.
+- Converted .NET Framework applications and libraries to .NET 6, documenting modernization patterns and establishing repeatable upgrade practices for other teams.
+- Delivered microservices, REST APIs, and SQL Server–backed backend systems, improving performance, reliability, and long‑term maintainability.
+- Designed and enforced architectural patterns for LaunchDarkly usage, including .NET and Angular wrappers that standardized naming conventions, integration patterns, and rollout safety across distributed systems.
+
+### Cloud, Containers & Infrastructure‑as‑Code
+- Built IaC tooling for Azure provisioning using Bicep, ARM, Azure CLI, PowerShell, and Bash, enabling consistent, repeatable environment creation.
+- Supported production container workloads running on Azure Container Apps and OpenShift, including troubleshooting, diagnostics, and performance tuning.
+- Improved scalability and runtime stability of containerized services through configuration hardening, resource tuning, and environment‑specific deployment patterns.
+
+### CI/CD, Automation & Platform Engineering
+- Architected and delivered enterprise CI/CD platforms using Azure DevOps, YAML pipelines, and reusable automation modules adopted across engineering teams.
+- Introduced DevOps automation that improved deployment repeatability, rollback safety, and operational reliability.
+- Developed migration tooling for Azure DevOps projects, reducing manual overhead and standardizing pipeline patterns across the organization.
+
+### Observability, Reliability & Production Ownership
+- Owned LaunchDarkly integrations, improving observability, rollout safety, and feature‑flag governance across distributed systems.
+- Participated in incident response and root‑cause analysis, driving durable fixes across application, integration, and infrastructure layers.
+- Improved system reliability through diagnostics, performance tuning, and targeted refactoring of backend services.
+
+### Leadership & Cross‑Team Collaboration
+- Mentored engineers, shaped engineering practices, and guided architectural decisions across multiple teams.
+- Partnered with platform, cloud, and product groups to align shared services, integration standards, and modernization strategies.
+
+---
+
+## Dick’s Sporting Goods — Software Engineer
+**Oct 2012 – Aug 2017**
+
+### Enterprise Architecture & Platform Modernization
+- Architected and led the end‑to‑end redesign of the company’s enterprise signage platform, transforming a fragile, partially GUI‑based C++ rules engine into a fully modern .NET‑based distributed system still used in production today.
+- Replaced a developer‑dependent workflow with a scalable, maintainable architecture built on a lightweight .NET PDF‑manipulation library, enabling non‑technical business users to create and manage signage templates without coding.
+- Established clear service boundaries and data‑flow patterns across the platform, improving reliability, maintainability, and long‑term extensibility.
+
+### Application Architecture & Multi‑Channel Integration
+- Designed and developed a Windows‑based GUI for corporate signage teams, enabling drag‑and‑drop placement of template objects whose metadata was later consumed by backend services.
+- Built a WCF service responsible for merging template metadata with real‑time item, pricing, and promotion data sourced from SQL Server and multiple distributed systems.
+- Architected and delivered corporate and store‑facing intranet applications (C#, ASP.NET) that generated sign data and integrated with pricing, item, and promotional databases.
+- Ensured consistent behavior across desktop, intranet, and mobile channels, aligning UI, API, and data‑layer contracts.
+
+### Distributed Systems, Data Flow & Performance
+- Designed the backend workflow that orchestrated template metadata, pricing data, and rendering logic into final printable PDF signage — effectively a distributed pipeline with multiple integration points.
+- Tuned SQL Server queries, caching patterns, and service interactions to support high‑volume, time‑sensitive signage generation across hundreds of stores.
+- Ensured the platform scaled reliably during peak retail cycles, balancing performance, cost, and operational constraints.
+
+### Mobile, Device & Edge Integrations
+- Built Windows and Android mobile applications enabling store associates to generate and print signs directly from handheld devices, integrating with mobile printers for real‑time, in‑aisle signage updates.
+- Leveraged mobile‑device experience to contribute to an RFID‑based firearm inventory solution, designing scanning workflows and integrating mobile data capture with backend systems.
+
+### DevOps, Deployment & Operational Support
+- Automated provisioning and deployment processes for large‑scale store rollouts, improving reliability and reducing manual operational overhead.
+- Trained corporate users, onboarded store teams, and provided ongoing support for the signage platform, ensuring smooth adoption and long‑term stability.
+
+---
+
+## United States Investigative Services — Application Developer
+**Apr 2012 – Oct 2012**
+
+- Maintained and enhanced ASP.NET and C# intranet and extranet applications used by private investigators performing government‑contracted background checks for federal clearance levels.
+- Worked within a service‑oriented architecture, supporting distributed workflows that handled sensitive investigative data across multiple internal systems.
+- Implemented features, fixed defects, and improved application reliability for tools used by 2,000+ employees across field operations and corporate teams.
+- Applied foundational design patterns, Agile practices, and structured SDLC processes while working directly with the department director on high‑priority enhancements.
+- Contributed to data‑driven application logic, UI updates, and integration points that supported secure information flow between investigative teams and backend services.
+
+---
+
+## Integrated Management Systems — Developer / Systems Support Specialist
+**Apr 2011 – Apr 2012**
+
+- Supported a suite of COBOL‑based business applications used by stone quarries and aggregate‑industry clients, troubleshooting system and network issues across customer environments.
+- Modernized legacy workflows by designing and developing VB.NET and SQL Server components that extended and enhanced the existing COBOL system.
+- Architected and built a modern desktop GUI that served as the new entry point for the platform, replacing outdated COBOL screens with a contemporary Windows‑based interface.
+- Developed SQL Server 2008 data structures and supporting logic to integrate modern .NET components with legacy COBOL processes.
+- Redesigned and rebuilt the company’s public website using HTML, CSS, and JavaScript.
+- Provided hands‑on customer support, system troubleshooting, and environment maintenance for small‑business clients.
 
 ---
 

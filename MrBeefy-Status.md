@@ -186,6 +186,53 @@ That’s the real story of Mr. Beefy.
 
 ---
 
+# **🛠️ Dev Environment Automation and Stability**
+
+## **Overview**
+The dev environment setup — which previously required several manual steps involving npm packages and DevTools copy-paste — is now fully automated via two scripts. Additional fixes resolved CloudFront key rotation deadlocks, Knowledge Base bootstrapping failures, and a PowerShell encoding bug.
+
+---
+
+## **What Changed**
+
+### **Signed Cookie Automation (`scripts/open-dev.ps1` / `scripts/open-dev.sh`)**
+Cookie generation and browser injection are now a single command. The scripts:
+
+- Look up the current CloudFront key pair ID from AWS automatically
+- Sign a custom policy using `openssl` (no npm packages required)
+- Launch Edge with remote debugging (separate profile — does not affect the normal session)
+- Set all three cookies directly in Edge via Chrome DevTools Protocol WebSocket
+- Navigate to `dev.mrbeefy.academy`
+
+Cookies default to a **30-day expiry**. Since the key pair ID only changes when the PEM is rotated and the frontend is redeployed, the script only needs to be re-run on that rare event — not on every code push.
+
+Supporting scripts `gen-dev-cookies.sh` and `gen-dev-cookies.ps1` produce the cookie values and a curl command for cases where the automated approach is not needed.
+
+### **CloudFront Key Rotation Fix**
+The `aws_cloudfront_public_key` resource previously used `name`, which caused a replace-destroy cycle to fail with `PublicKeyAlreadyExists` (409) or `PublicKeyInUse` (409) depending on lifecycle ordering. Fixed by switching to `name_prefix` with `create_before_destroy = true`. Terraform now creates a uniquely named replacement key before destroying the old one, breaking the circular dependency.
+
+### **Knowledge Base Auto-Bootstrap (`backend/cli/create_kb.ps1`)**
+The `deploy-backend` CI/CD pipeline now auto-creates the Bedrock Knowledge Base for any environment where it does not yet exist. The script is idempotent:
+
+1. Creates the S3 Vectors bucket (euclidean, float32, 1024 dimensions)
+2. Creates the vector index with the correct metadata keys
+3. Creates the Bedrock Knowledge Base using `indexArn`
+4. Creates the data source with `chunkingStrategy = NONE`
+
+All steps use `--cli-input-json file://` with temp files to avoid PowerShell JSON quoting issues. UTF-8 encoding uses `New-Object System.Text.UTF8Encoding $false` to suppress the BOM that breaks the AWS CLI JSON parser.
+
+### **PowerShell 5.1 Encoding Fix**
+PowerShell 5.1 reads `.ps1` files using the system ANSI code page (Windows-1252) rather than UTF-8. The em dash character (`—`, U+2014) encodes to bytes `E2 80 94` in UTF-8; byte `0x94` maps to `"` (right double quotation mark) in Windows-1252, which PowerShell 5.1 treats as a string terminator. This caused silent string truncation mid-line and cascading parse errors. All scripts now use only ASCII characters.
+
+---
+
+## **What Was Not Changed**
+- Prod environment and all existing prod resources are unaffected
+- The `default` Terraform workspace state is unchanged
+- Cookie signing algorithm (RSA-SHA1, CloudFront custom policy format) is unchanged
+
+---
+
 # **🔐 Multi-Environment Support and Security Hardening**
 
 ## **Overview**

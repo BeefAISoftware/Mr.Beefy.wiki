@@ -351,122 +351,118 @@ After this first successful deploy, the backend pipeline writes `function_url_do
 
 ## **9.6 Generate RSA Key Pair for Dev Signed Cookies** *(Dev only)*
 
-> **What this is:** The dev CloudFront distribution rejects all requests that don't carry a valid signed cookie. You sign cookies with your private key. CloudFront verifies them using the public key you upload via Terraform. The private key never leaves your machine — not in the repo, not in AWS.
+> **What this is:** The dev CloudFront distribution rejects all requests that don't carry a valid signed cookie. You sign cookies with your private key. CloudFront verifies them using the public key uploaded via Terraform. The private key never leaves your machine — not in the repo, not in AWS.
 
-Run once from any directory. Store the private key in your password manager or a secure local folder.
+Run once from any directory. Store the private key in a secure local folder.
 
 ```bash
 # Generate a 2048-bit RSA private key
-openssl genrsa -out cf-dev-private.pem 2048
+openssl genrsa -out dev-cf-private.pem 2048
 
 # Extract the public key from it
-openssl rsa -pubout -in cf-dev-private.pem -out cf-dev-public.pem
+openssl rsa -pubout -in dev-cf-private.pem -out dev-cf-public.pem
 ```
 
-Now open `cf-dev-public.pem` and paste its entire contents into `frontend/IaC/terraform.tfvars`:
+**Add the public key as a GitHub secret:**
 
-```hcl
-gateway_secret      = "your-secret"
-function_url_domain = ""
-cloudfront_public_key_pem = <<EOT
------BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhki...
-(full contents of cf-dev-public.pem)
------END PUBLIC KEY-----
-EOT
-```
+Go to: **GitHub repo → Settings → Secrets and Variables → Actions → New repository secret**
 
-> `cf-dev-public.pem` is not a secret — it goes into CloudFront via Terraform. `cf-dev-private.pem` is a secret — keep it safe and never commit it.
+| Secret Name | Value |
+|---|---|
+| `DEV_CF_PUBLIC_KEY` | Full contents of `dev-cf-public.pem` (including `-----BEGIN PUBLIC KEY-----` header/footer) |
+
+The CI/CD frontend pipeline reads this secret and passes it to Terraform when deploying the dev environment.
+
+> `dev-cf-public.pem` is not a secret — it goes into CloudFront via Terraform. `dev-cf-private.pem` is a secret — keep it safe and never commit it. The repo `.gitignore` excludes all `*.pem` files.
 
 ---
 
 ## **9.7 Deploy the Dev Environment** *(Dev only)*
 
-The dev workspace creates a fully isolated parallel stack (`mrbeefy-dev-*`) at `dev.mrbeefy.academy`. Follow the same backend-first order as prod.
+The dev workspace creates a fully isolated parallel stack (`mrbeefy-dev-*`) at `dev.mrbeefy.academy`.
 
-**Backend dev:**
+**Via CI/CD (recommended):**
+
+1. Go to **GitHub Actions → deploy-backend → Run workflow**. Set `environment: dev`. This creates all backend resources including the `mrbeefy-dev-kb` Knowledge Base.
+2. Go to **GitHub Actions → deploy-frontend → Run workflow**. Set `environment: dev`. This creates the CloudFront distribution, uploads the public key, and creates the key group.
+
+Pushes to the `dev` branch trigger both pipelines automatically.
+
+**Via Terraform locally (alternative):**
+
 ```bash
+# Backend first
 cd backend/IaC
-terraform workspace new dev        # first time only — skip if already exists
+terraform workspace new dev   # first time only
 terraform workspace select dev
 terraform apply
-terraform output function_url_domain
-# Copy the dev function_url_domain output
-```
 
-**Update `frontend/IaC/terraform.tfvars` with the dev domain, then:**
-
-```bash
+# Frontend
 cd frontend/IaC
-terraform workspace new dev        # first time only
+terraform workspace new dev   # first time only
 terraform workspace select dev
-terraform apply
-```
-
-**Get the CloudFront key pair ID** (needed to generate signed cookies):
-```bash
-terraform output cloudfront_key_pair_id
-# Copy this value for step 9.8
+terraform apply \
+  -var="cloudfront_public_key_pem=$(cat /path/to/dev-cf-public.pem)"
 ```
 
 ---
 
-## **9.8 Generate a Signed Cookie for Browser Access** *(Dev only)*
+## **9.8 Open Dev in Browser with Signed Cookies** *(Dev only)*
 
-> **What this does:** Produces three cookie values that grant your browser access to `dev.mrbeefy.academy`. Without them, CloudFront returns 403. The cookies expire after the window you set — regenerate them when they do.
+> **What this does:** Generates three CloudFront signed cookies using your private key and sets them directly in Edge via Chrome DevTools Protocol — no manual copy-paste required. Cookies default to a **30-day expiry**, so you only need to re-run this when the key pair rotates (i.e., when you change the PEM and redeploy the frontend). Pushing code to dev does not require new cookies.
 
-Install the signing tool (one time):
+**Requirements:** Node.js, `openssl.exe` (included with Git for Windows), AWS CLI configured.
+
+Run from PowerShell in the repo root:
+
+```powershell
+powershell -File scripts/open-dev.ps1 -PrivateKeyPath "C:\path\to\dev-cf-private.pem"
+```
+
+Or from Git Bash:
+
 ```bash
-npm install -g aws-cloudfront-sign
+bash scripts/open-dev.sh /c/path/to/dev-cf-private.pem
 ```
 
-Generate the cookies. Replace `YOUR_KEY_PAIR_ID` with the value from step 9.7:
-```bash
-CF_KEY_PAIR_ID="YOUR_KEY_PAIR_ID"
+The script:
+1. Looks up the CloudFront key pair ID from AWS
+2. Signs a custom policy using openssl
+3. Launches a fresh Edge instance with remote debugging enabled (separate profile — does not affect your normal Edge session)
+4. Sets the three cookies via CDP WebSocket
+5. Navigates Edge to `https://dev.mrbeefy.academy`
 
-node -e "
-const cf = require('aws-cloudfront-sign');
-const cookies = cf.getSignedCookies('https://dev.mrbeefy.academy/*', {
-  keypairId: '$CF_KEY_PAIR_ID',
-  privateKeyPath: './cf-dev-private.pem',
-  expireTime: Math.floor(Date.now() / 1000) + 86400  // 24 hours
-});
-console.log(JSON.stringify(cookies, null, 2));
-"
-```
-
-The output will look like:
-```json
-{
-  "CloudFront-Policy": "eyJTdGF0ZW...",
-  "CloudFront-Signature": "nqX3Td...",
-  "CloudFront-Key-Pair-Id": "APKA..."
-}
-```
-
-Copy all three values for the next step.
+**To generate cookies only** (without opening Edge), use `scripts/gen-dev-cookies.sh` or `scripts/gen-dev-cookies.ps1` — they print the values and a ready-to-use curl command.
 
 ---
 
-## **9.9 Set the Cookie in Your Browser** *(Dev only)*
+## **9.9 Manual Cookie Setup (Fallback)** *(Dev only)*
 
-Open Chrome or Edge and navigate to `https://dev.mrbeefy.academy`.
+If the automated script is unavailable, set cookies manually via DevTools.
 
-Open **DevTools** (`F12`) → **Application** tab → **Cookies** (left sidebar) → `https://dev.mrbeefy.academy`
+Run the generator to get the values:
 
-Click the **+** button and add each cookie exactly as shown:
+```powershell
+# PowerShell (Windows)
+powershell -File scripts/gen-dev-cookies.ps1 -PrivateKeyPath "C:\path\to\dev-cf-private.pem"
+```
+
+```bash
+# Git Bash
+bash scripts/gen-dev-cookies.sh /c/path/to/dev-cf-private.pem
+```
+
+Then open Edge, navigate to `https://dev.mrbeefy.academy`, open **DevTools** (`F12`) → **Application** → **Cookies** → `https://dev.mrbeefy.academy`, and add each cookie:
 
 | Name | Value | Domain | Path | Secure |
 |---|---|---|---|---|
-| `CloudFront-Policy` | (from step 9.8) | `dev.mrbeefy.academy` | `/` | ✓ |
-| `CloudFront-Signature` | (from step 9.8) | `dev.mrbeefy.academy` | `/` | ✓ |
-| `CloudFront-Key-Pair-Id` | (from step 9.8) | `dev.mrbeefy.academy` | `/` | ✓ |
+| `CloudFront-Policy` | (from script output) | `dev.mrbeefy.academy` | `/` | ✓ |
+| `CloudFront-Signature` | (from script output) | `dev.mrbeefy.academy` | `/` | ✓ |
+| `CloudFront-Key-Pair-Id` | (from script output) | `dev.mrbeefy.academy` | `/` | ✓ |
 
-Hard-refresh the page (`Ctrl+Shift+R`). The site loads normally.
+Hard-refresh (`Ctrl+Shift+R`).
 
-> **When cookies expire:** Repeat steps 9.8 and 9.9 only. The infrastructure and key pair do not need to be recreated.
-
-> **Testing from a new browser or device:** Repeat steps 9.8 and 9.9 on that browser. The private key must be accessible wherever you run the signing command.
+> **When to re-run:** Only when the CloudFront public key is rotated (new PEM generated + frontend redeployed). Pushing code to dev does not invalidate cookies.
 
 ---
 

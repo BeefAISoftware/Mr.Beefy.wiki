@@ -30,14 +30,14 @@ Terraform manages all resources that are:
 
 This includes:
 
-- S3 buckets (frontend + knowledge)  
-- CloudFront distribution  
-- Route53 records  
-- ACM certificate  
-- API Gateway HTTP API  
-- Lambda function definition  
-- IAM roles and policies  
-- Bedrock Agent (DRAFT definition only)  
+- S3 buckets (frontend + knowledge)
+- CloudFront distribution
+- Route53 records
+- ACM certificate
+- Lambda function definition
+- Lambda Function URL
+- IAM roles and policies
+- Bedrock Agent (DRAFT definition only)
 
 Terraform **does not** manage:
 
@@ -68,45 +68,37 @@ This ensures:
 
 # **3. API Design Decisions**
 
-## **3.1 HTTP API Instead of REST API**
-HTTP API was chosen because:
+## **3.1 Lambda Function URL Instead of API Gateway**
 
-- Lower latency  
-- Lower cost  
-- Simpler routing  
-- Native support for Lambda proxy integration  
-- Cleaner CORS configuration  
+API Gateway was the original API layer. It was replaced with a Lambda Function URL when streaming was added.
 
-REST API was unnecessary and would add complexity.
+**Why API Gateway could not stay:**
+API Gateway HTTP API buffers the complete Lambda response before forwarding it to the client. This makes true SSE streaming impossible — the browser receives one large payload at the end rather than tokens as they arrive.
 
-## **3.2 Single Route: `POST /chat`**
-The system intentionally exposes only one public API route:
+**Why Lambda Function URL:**
+- `invoke_mode = RESPONSE_STREAM` enables chunked transfer directly from Lambda to CloudFront to browser
+- No stages, no routing rules, no CORS configuration needed — the Function URL is a direct HTTPS endpoint consumed only by CloudFront
+- Simpler: one fewer AWS service, one fewer IaC module to manage
+- Same security posture: the gateway secret header check in Lambda replaces API Gateway auth
 
-```
-POST /chat
-```
+**Cost:** Lambda Function URLs have no per-request charge beyond the Lambda invocation itself. Removing API Gateway saves $1.00/million requests — negligible at this scale but a simplification win.
 
-This keeps:
+## **3.2 Single Endpoint: `POST /chat`**
+The system exposes only one route. This keeps the attack surface minimal, the contract simple, and the frontend integration straightforward. The Function URL receives all requests; Lambda routes internally by HTTP method if needed.
 
-- The attack surface minimal  
-- The API contract simple  
-- The frontend integration straightforward  
+## **3.3 SSE Over WebSocket for Streaming**
+Two real-time delivery options were considered:
 
-## **3.3 Stage Handling**
-HTTP APIs do not expose stages in the URL by default.  
-To maintain clean frontend URLs, CloudFront uses:
+| Option | Why rejected |
+|---|---|
+| WebSocket (API Gateway) | Bidirectional connection management, connection state, reconnect logic — all unnecessary overhead for one-way server→client delivery |
+| WebSocket (API Gateway) | API Gateway WebSocket adds cost per connection-minute on top of per-message fees |
 
-```
-origin_path = "/prod"
-```
-
-This maps:
-
-```
-/chat → /prod/chat
-```
-
-without exposing stage names to the user.
+SSE (Server-Sent Events) over a regular `POST` request is the right fit here:
+- One-way delivery (server → browser) matches the use case exactly
+- Works with standard `fetch` + `ReadableStream` — no special browser API
+- No persistent connection state to manage
+- CloudFront handles it natively when `compress = false` is set on the behavior
 
 ---
 
@@ -115,29 +107,30 @@ without exposing stage names to the user.
 ## **4.1 CloudFront as the Routing Layer**
 CloudFront was chosen to:
 
-- Serve static assets globally  
-- Terminate TLS  
-- Route `/chat` to API Gateway  
-- Apply security headers  
-- Enforce caching policies  
-- Protect S3 via OAC  
+- Serve static assets globally
+- Terminate TLS
+- Route `/chat` to the Lambda Function URL origin
+- Apply security headers
+- Enforce caching policies
+- Protect S3 via OAC
 
 ## **4.2 Two-Origin Architecture**
 CloudFront uses:
 
-1. **S3 Origin**  
-   - For static frontend assets  
-   - Protected by OAC  
-   - No public access  
+1. **S3 Origin**
+   - For static frontend assets
+   - Protected by OAC
+   - No public access
 
-2. **API Gateway Origin**  
-   - For dynamic `/chat` requests  
-   - Uses HTTPS-only  
-   - Uses origin_path to map to stage  
+2. **Lambda Function URL Origin**
+   - For dynamic `/chat` requests
+   - HTTPS-only
+   - No `origin_path` — requests go directly to the function
+   - `compress = false` — required to prevent SSE stream buffering
 
 ## **4.3 Behavior Design**
-- Default behavior → S3  
-- Ordered behavior → `/chat` → API Gateway  
+- Default behavior → S3
+- Ordered behavior → `/chat` → Lambda Function URL
 
 This ensures:
 
@@ -264,7 +257,7 @@ Chosen for:
 
 - Fast development  
 - Simple deployment  
-- Easy integration with API Gateway  
+- Easy integration with CloudFront + Lambda Function URL
 
 ## **9.2 Clean API Contract**
 Frontend only calls:
@@ -387,65 +380,133 @@ The backend still performs ingestion during deploys, but the KB pipeline owns in
 ## **12.1 Rich Response Rendering**
 Markdown rendering was added to support:
 
-- Bold  
-- Lists  
-- Headings  
-- Multi‑paragraph responses  
+- Bold
+- Lists
+- Headings
+- Multi-paragraph responses
 
 This improves readability and matches modern LLM output patterns.
 
 ---
 
-## **12.2 Auto‑Scrolling**
-The chat now scrolls automatically to the latest message, improving conversational flow and eliminating manual scrolling after long responses.
+## **12.2 Auto-Scrolling**
+The chat scrolls automatically to the latest message, improving conversational flow and eliminating manual scrolling after long responses.
 
 ---
 
 ## **12.3 Improved Input Behavior**
-The input box now supports:
+The input box supports:
 
-- Enter → send  
-- Shift+Enter → newline  
-- Auto‑resizing  
+- Enter → send
+- Shift+Enter → newline
+- Auto-resizing
 
-These changes align with modern chat UX expectations and make multi‑line prompts natural to write.
-
----
-
-## **12.4 Message Bubble Redesign**
-User and assistant messages now have distinct, polished visual treatments:
-
-- Clear speaker separation  
-- High readability  
-- Soft shadows and rounded corners  
-- Harmonized color palette  
-
-This makes the chat feel intentional and professional.
+These changes align with modern chat UX expectations and make multi-line prompts natural to write.
 
 ---
 
-## **12.5 Glassy, Cohesive Chat Container**
-The chat UI now matches the aesthetic of the rest of the site, using:
-
-- Semi‑transparent backgrounds  
-- Blur effects  
-- Rounded corners  
-- Soft shadows  
-
-This creates a unified visual identity across the entire page.
+## **12.4 Brand Identity: Beef AI Software Logo**
+The Beef AI Software logo is displayed prominently above the title in the hero section. The logo PNG is also used as the browser favicon. The black background was removed from the PNG using a custom Node.js script that makes near-black pixels transparent, allowing the logo to sit cleanly against the dark site background.
 
 ---
 
-## **12.6 Minimal Scrollbar**
-A modern, unobtrusive scrollbar improves visual polish without sacrificing usability.
+## **12.5 Dark Theme with Teal Accent Palette**
+The site uses a dark theme derived directly from the logo's color palette:
+
+- **Background:** pure black (`#000`)
+- **Shell:** dark teal-tinted (`rgba(12,18,18,0.88)`) with a subtle teal border
+- **Content card:** slightly lifted dark teal (`rgba(22,36,36,0.97)`) — distinct from the background without being obviously colored
+- **Accent:** `#5b9090` — sampled from the "BEEF AI SOFTWARE" logo text
+- **User bubble:** muted teal (`rgba(61,107,107,0.75)`)
+- **Assistant bubble:** near-black with teal border
+
+This palette creates a cohesive, branded aesthetic that flows directly from the logo.
 
 ---
 
-# **13. Final Summary**
+## **12.6 Typography: Permanent Marker + Nunito**
+Two fonts were chosen to match the logo's hand-drawn personality:
+
+- **Permanent Marker** (Google Fonts) — used for the page title and section headings. Matches the brush-lettered style of the logo text.
+- **Nunito** — used for body text, input, and button labels. Clean and friendly, complements the display font without competing with it.
+
+---
+
+## **12.7 Message Bubble Design**
+User and assistant messages have distinct visual treatments:
+
+- **User:** right-aligned, teal-tinted bubble with teal border
+- **Assistant:** left-aligned, dark bubble with subtle teal border
+
+Both support Markdown formatting and long-form content.
+
+---
+
+## **12.8 Minimal Scrollbar**
+A modern, unobtrusive scrollbar with a teal thumb matches the accent palette without drawing attention.
+
+---
+
+# **13. Security Design Decisions**
+
+## **13.1 Lambda Function URL Protection: CloudFront Secret Header**
+
+The raw Lambda Function URL (`https://{id}.lambda-url.us-east-1.on.aws`) is publicly reachable by default. Anyone who discovers the URL can POST to it and invoke Bedrock directly, bypassing CloudFront entirely.
+
+**Approach chosen:** CloudFront injects a shared secret as the `x-cloudfront-secret` custom header on every request forwarded to the Function URL origin. Lambda checks for this header before doing anything else and returns 403 if it is absent or wrong.
+
+**Alternatives considered:**
+
+| Option | Why rejected |
+|---|---|
+| Lambda Function URL `authorization_type = "AWS_IAM"` | Requires SigV4-signed requests — cannot be called directly from the browser |
+| Lambda authorizer (separate function) | Adds cold start and billing surface for a simple secret check |
+| WAF on Function URL | Not supported — WAF cannot be attached to Lambda Function URLs |
+| IP allowlist | CloudFront edge IPs change constantly and are not suitable for static allowlists |
+
+The secret header is simple, free, and effective for a single-API use case.
+
+## **13.2 Secret Management: terraform.tfvars (Gitignored)**
+
+The `gateway_secret` value is set via `terraform.tfvars` in each IaC directory. These files are gitignored and never committed. The value is stored in Terraform state (already encrypted at rest in S3 with DynamoDB locking) and injected into the Lambda environment by Terraform.
+
+This avoids SSM costs and complexity for a personal project while keeping the secret out of source control.
+
+## **13.3 Dev Access Control: CloudFront Signed Cookies**
+
+The dev environment (`dev.mrbeefy.academy`) should be accessible only to the developer, not the public internet.
+
+**Approach chosen:** CloudFront signed cookies with an RSA key pair.
+
+**Why signed cookies over alternatives:**
+
+| Option | Why rejected |
+|---|---|
+| WAF IP allowlist | IP changes break access (home, office, mobile); requires manual updates |
+| HTTP Basic Auth via Lambda@Edge | Adds a Lambda@Edge function and associated cost/complexity |
+| Signed URLs | Per-object scope — doesn't work well for a SPA with many assets |
+| Cognito + Lambda@Edge | Significant complexity for sole-developer access |
+
+Signed cookies work for the whole distribution with a single browser cookie. The private key never leaves the developer's machine. The public key is uploaded to CloudFront via Terraform — it is not a secret and is safe to store in state.
+
+## **13.4 Multi-Environment Strategy: Terraform Workspaces**
+
+Terraform workspaces were chosen over separate directories or separate accounts because:
+
+- **Same account:** No cross-account IAM complexity for a personal project
+- **Workspace-aware naming:** `terraform.workspace` drives the resource prefix, keeping dev and prod fully isolated by name
+- **Automatic state isolation:** Each workspace gets its own state key in S3 with no extra configuration
+- **Minimal code duplication:** One set of Terraform files serves all environments
+
+The `default` workspace maps to prod, preserving all existing resource names with no migration needed.
+
+---
+
+# **14. Final Summary**
 
 The completed architecture reflects a coherent set of engineering principles and the mature system that emerged from them. Every layer of Mr. Beefy was shaped by intentional choices: keeping infrastructure declarative, keeping dynamic state out of Terraform, minimizing Lambda responsibilities, letting Bedrock handle intelligence, routing everything through CloudFront, and using CI/CD to manage all lifecycle operations. These principles ensured a system that is simple, explicit, secure by default, and easy to evolve.
 
-The resulting platform is now fully aligned with those goals:
+The resulting platform is now fully aligned with those goals — including the multi-environment model and security controls added after initial production deployment:
 
 - **Infrastructure** remains declarative, stable, and reproducible  
 - **Dynamic operations** such as agent aliasing and KB ingestion are handled cleanly by CI/CD  

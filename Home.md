@@ -5,7 +5,7 @@
 
 # **Overview**
 
-This wiki serves as the **central documentation hub** for the Mr. Beefy platform — a fully serverless, production‑grade AI agent system built on AWS using Bedrock Agents, Knowledge Bases, vector retrieval, CloudFront, API Gateway, Lambda, and Infrastructure‑as‑Code.
+This wiki serves as the **central documentation hub** for the Mr. Beefy platform — a fully serverless, production-grade AI agent system built on AWS using Bedrock Agents, Knowledge Bases, vector retrieval, CloudFront, Lambda Function URL (SSE streaming), and Infrastructure-as-Code.
 
 It provides a comprehensive view of:
 
@@ -27,7 +27,7 @@ This wiki is intended for engineers, reviewers, hiring managers, and collaborato
 A detailed breakdown of the final production architecture, including:
 
 - Frontend delivery (CloudFront + S3 + OAC)  
-- API routing (CloudFront → API Gateway)  
+- API routing (CloudFront → Lambda Function URL with SSE streaming)
 - Compute layer (Lambda)  
 - AI layer (Bedrock Agent, Knowledge Base, vector store)  
 - CI/CD lifecycle and responsibilities  

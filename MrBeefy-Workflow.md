@@ -40,7 +40,7 @@ Each workflow below describes the exact sequence of operations and the responsib
 # **3. Chat Request Workflow**
 
 ### **3.1 User Action**
-1. User enters a message in the UI.  
+1. User enters a message in the UI.
 2. The UI sends a `POST` request to:
 
 ```
@@ -48,53 +48,47 @@ https://mrbeefy.academy/chat
 ```
 
 ### **3.2 CloudFront Routing**
-1. CloudFront matches the `/chat` behavior.  
-2. CloudFront forwards the request to the API Gateway origin.  
-3. CloudFront prepends the stage path using:
+1. CloudFront matches the `/chat` ordered behavior.
+2. CloudFront forwards the request to the Lambda Function URL origin.
+3. CloudFront injects the `x-cloudfront-secret` custom header on the outbound request.
+4. `compress = false` is set on this behavior — CloudFront does not buffer the response, enabling SSE streaming.
 
-```
-origin_path = "/prod"
-```
+### **3.3 Lambda Validates and Opens Stream**
+1. Lambda Function URL receives the request.
+2. Lambda checks the `x-cloudfront-secret` header against the `GATEWAY_SECRET` environment variable.
+3. If the header is missing or wrong, Lambda returns 403 immediately — no Bedrock call is made.
+4. Lambda opens an SSE response stream using `awslambda.streamifyResponse`.
 
-Resulting in:
-
-```
-POST /prod/chat
-```
-
-### **3.3 API Gateway Processing**
-1. API Gateway receives the request.  
-2. CORS validation occurs.  
-3. Route `POST /chat` is matched.  
-4. API Gateway invokes the Lambda function using AWS_PROXY integration.
-
-### **3.4 Lambda Execution**
-1. Lambda receives the event (payload format v2.0).  
-2. Lambda extracts:
-   - User message  
-   - Agent ID  
-   - Agent Alias ID  
-3. Lambda initializes the Bedrock Agent Runtime client.  
-4. Lambda sends the user message to the Bedrock Agent using `InvokeAgent`.
+### **3.4 Lambda Calls Bedrock**
+1. Lambda initializes the Bedrock Agent Runtime client.
+2. Lambda invokes the Bedrock Agent using the stored `AGENT_ID` and `AGENT_ALIAS_ID`.
+3. The agent call returns an async event stream.
 
 ### **3.5 Bedrock Agent Workflow**
-1. The agent receives the request.  
+1. The agent receives the request.
 2. The agent performs a Knowledge Base search:
-   - Embeds the query using Titan V2  
-   - Queries the S3 Vector Store  
-   - Retrieves relevant documents  
-3. The agent generates a response using Nova Pro.  
-4. The agent returns the structured output to Lambda.
+   - Embeds the query using Titan V2
+   - Queries the S3 Vector Store
+   - Retrieves relevant documents
+3. The agent generates a response using Nova Pro, streamed back in chunks.
 
-### **3.6 Lambda Response**
-1. Lambda receives the agent output.  
-2. Lambda formats the response for the UI.  
-3. Lambda returns the response to API Gateway.
+### **3.6 Lambda Streams SSE Chunks**
+1. Each Bedrock chunk is written to the response stream immediately:
 
-### **3.7 CloudFront Return Path**
-1. API Gateway returns the response to CloudFront.  
-2. CloudFront forwards the response to the browser.  
-3. UI renders the assistant message.
+```
+data: {"token": "Hello"}\n\n
+data: {"token": ", world"}\n\n
+data: [DONE]\n\n
+```
+
+2. The stream stays open until Bedrock signals completion.
+3. Lambda sends `data: [DONE]\n\n` as the terminal sentinel.
+
+### **3.7 Browser Receives Tokens in Real Time**
+1. The browser reads the response via `fetch` + `ReadableStream`.
+2. Each SSE line is parsed and the token appended to the assistant message bubble immediately.
+3. A blinking cursor is shown while streaming is in progress.
+4. When `[DONE]` arrives, the cursor is removed and the send button is re-enabled.
 
 ---
 
@@ -164,8 +158,8 @@ Pipeline runs on:
 4. **Start a Knowledge Base ingestion job using the Bedrock ingestion API.**  
 5. Associate the KB with the agent if needed.  
 6. Create the agent alias if missing.  
-7. Update Lambda environment variables with the alias ID.  
-8. Invalidate CloudFront cache.
+7. Update Lambda environment variables: `AGENT_ID`, `AGENT_ALIAS_ID`, `GATEWAY_SECRET`.
+8. Write `function_url_domain` and `knowledge_bucket` to SSM Parameter Store for downstream pipeline consumption.
 
 ### **6.3 Outputs**
 - Updated infrastructure  
@@ -181,31 +175,31 @@ Pipeline runs on:
 ### **7.1 Terraform Apply**
 Terraform provisions:
 
-- S3 buckets  
-- IAM roles  
-- Lambda function definition  
-- API Gateway  
-- CloudFront  
-- Route53  
-- ACM certificate  
-- Bedrock Agent (DRAFT)  
+- S3 buckets
+- IAM roles
+- Lambda function definition
+- Lambda Function URL
+- CloudFront
+- Route53
+- ACM certificate
+- Bedrock Agent (DRAFT)
 
 ### **7.2 Dependency Ordering**
 Terraform ensures:
 
 - ACM certificate validated before CloudFront  
 - CloudFront created before Route53 alias  
-- Lambda created before API Gateway integration  
+- Lambda created before Function URL is configured
 - IAM roles created before Bedrock Agent  
 
 ### **7.3 Outputs to CI/CD**
 Terraform outputs:
 
-- Agent ID  
-- KB ID  
-- Lambda ARN  
-- API ID  
-- CloudFront distribution ID  
+- Agent ID
+- KB ID
+- Lambda function name
+- Lambda Function URL domain
+- CloudFront distribution domain
 
 These values are consumed by CI/CD for dynamic operations.
 
@@ -214,51 +208,297 @@ These values are consumed by CI/CD for dynamic operations.
 # **8. Security Workflow**
 
 ### **8.1 Access Control**
-- S3 frontend bucket locked behind OAC  
-- KB bucket restricted to KB role  
-- Lambda role restricted to logging + InvokeAgent  
-- Agent execution role restricted to model + KB access  
-- CloudFront restricted via `AWS:SourceArn`  
+- S3 frontend bucket locked behind OAC
+- KB bucket restricted to KB role
+- Lambda role restricted to logging + InvokeAgent
+- Agent execution role restricted to model + KB access
+- CloudFront restricted via `AWS:SourceArn`
+- Lambda Function URL protected by `x-cloudfront-secret` header (both environments)
+- Dev CloudFront protected by signed cookies
 
 ### **8.2 TLS**
-- ACM certificate for domain  
-- CloudFront enforces HTTPS  
-- API Gateway enforces HTTPS  
+- ACM certificate for domain
+- CloudFront enforces HTTPS
+- Lambda Function URL enforces HTTPS
 
 ### **8.3 IAM Separation**
 Each component has a dedicated role with least‑privilege permissions.
 
 ---
 
-# **9. Monitoring Workflow**
+# **9. First-Time Manual Setup**
 
-### **9.1 CloudWatch**
-- Lambda logs  
-- API Gateway access logs  
-- API Gateway execution logs  
+This section is the complete checklist of every manual step required to stand up Mr. Beefy from scratch. These steps are performed once per environment and are **not automated by CI/CD**. Do them in order — each step depends on the one before it.
 
-### **9.2 CloudFront**
-- Cache hit/miss metrics  
-- Optional standard logs  
-
-### **9.3 Bedrock**
-- KB ingestion job status  
-- Agent invocation metrics  
+> **Prod vs Dev:** Steps 9.1–9.5 are required for **both** environments. Steps 9.6–9.9 are **dev only** — the dev CloudFront distribution requires signed cookies; prod does not.
 
 ---
 
-# **10. Summary**
+## **9.1 Generate the Gateway Secret**
+
+> **What it is:** A shared secret that Lambda checks on every request. Any call to the raw Lambda Function URL without this header returns 403 immediately — Bedrock is never reached. CloudFront injects it automatically, so legitimate browser requests always pass.
+
+Run this once in any terminal (PowerShell, Git Bash, WSL, or macOS/Linux shell — openssl is available in all of them):
+
+```bash
+openssl rand -hex 32
+```
+
+Copy the output. You will paste this same value into three places in the next two steps. **It must be identical in all three.**
+
+---
+
+## **9.2 Add GitHub Repository Secrets**
+
+> **What these are:** GitHub Actions injects these into every CI/CD run. Without them the pipelines cannot authenticate to AWS or protect the Lambda endpoint.
+
+Go to: **GitHub repo → Settings → Secrets and Variables → Actions → New repository secret**
+
+Add all three:
+
+| Secret Name | Where to get the value |
+|---|---|
+| `AWS_ACCESS_KEY_ID` | IAM user in AWS Console → Security credentials |
+| `AWS_SECRET_ACCESS_KEY` | Same IAM user — only shown once at creation |
+| `GATEWAY_SECRET` | The value you generated in step 9.1 |
+
+> **Never** put these values in code or commit them to the repository.
+
+---
+
+## **9.3 Create Local Terraform Variable Files** *(only needed for manual local deploys)*
+
+> **What these are:** The CI/CD pipelines receive `gateway_secret` directly from GitHub secrets and pass it to Terraform via `-var` flags — no local file needed for pipeline runs. These `terraform.tfvars` files are only required if you run `terraform apply` manually from your own machine. If you always deploy through CI/CD, you can skip this step entirely.
+
+If you do want to run Terraform locally, create these files. They must never be committed.
+
+**`backend/IaC/terraform.tfvars`:**
+```hcl
+gateway_secret = "paste-your-value-from-9.1-here"
+```
+
+**`frontend/IaC/terraform.tfvars`:**
+```hcl
+gateway_secret      = "paste-your-value-from-9.1-here"
+function_url_domain = ""
+```
+
+> Leave `function_url_domain` blank for now. You will fill it in after the first backend deploy in step 9.5.
+
+---
+
+## **9.4 Verify .gitignore Covers the Secret Files**
+
+> **Why:** If `terraform.tfvars` is accidentally committed, the gateway secret is exposed in git history. Verify this before running any git commands.
+
+In both `backend/IaC/` and `frontend/IaC/`, confirm `.gitignore` contains at minimum:
+
+```
+terraform.tfvars
+.terraform/
+*.tfstate
+*.tfstate.backup
+```
+
+If these lines are missing, add them before doing anything else.
+
+---
+
+## **9.5 First-Time Production Deploy Sequence**
+
+> **Why this order matters:** The frontend Terraform needs the Lambda Function URL domain as an input variable. That value only exists after the backend is deployed. Do backend first, capture the output, then deploy frontend. After this first time, CI/CD handles the handoff via SSM automatically.
+
+**Step 1 — Initialize and select the prod workspace (default):**
+```bash
+cd backend/IaC
+terraform init
+terraform workspace list        # confirm "default" exists
+terraform workspace select default
+```
+
+**Step 2 — Deploy the backend:**
+```bash
+terraform apply
+# Review the plan, type "yes" when prompted
+```
+
+**Step 3 — Capture the Lambda Function URL domain:**
+```bash
+terraform output function_url_domain
+# Output looks like: abc123xyz.lambda-url.us-east-1.on.aws
+# Copy this value — you need it in the next step
+```
+
+**Step 4 — Update the frontend tfvars with the captured domain:**
+
+Open `frontend/IaC/terraform.tfvars` and fill in the value:
+```hcl
+gateway_secret      = "your-secret"
+function_url_domain = "abc123xyz.lambda-url.us-east-1.on.aws"
+```
+
+**Step 5 — Deploy the frontend:**
+```bash
+cd frontend/IaC
+terraform init
+terraform workspace select default
+terraform apply
+```
+
+After this first successful deploy, the backend pipeline writes `function_url_domain` to SSM on every run. The frontend pipeline reads it from SSM. You never need to copy it manually again.
+
+---
+
+## **9.6 Generate RSA Key Pair for Dev Signed Cookies** *(Dev only)*
+
+> **What this is:** The dev CloudFront distribution rejects all requests that don't carry a valid signed cookie. You sign cookies with your private key. CloudFront verifies them using the public key you upload via Terraform. The private key never leaves your machine — not in the repo, not in AWS.
+
+Run once from any directory. Store the private key in your password manager or a secure local folder.
+
+```bash
+# Generate a 2048-bit RSA private key
+openssl genrsa -out cf-dev-private.pem 2048
+
+# Extract the public key from it
+openssl rsa -pubout -in cf-dev-private.pem -out cf-dev-public.pem
+```
+
+Now open `cf-dev-public.pem` and paste its entire contents into `frontend/IaC/terraform.tfvars`:
+
+```hcl
+gateway_secret      = "your-secret"
+function_url_domain = ""
+cloudfront_public_key_pem = <<EOT
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhki...
+(full contents of cf-dev-public.pem)
+-----END PUBLIC KEY-----
+EOT
+```
+
+> `cf-dev-public.pem` is not a secret — it goes into CloudFront via Terraform. `cf-dev-private.pem` is a secret — keep it safe and never commit it.
+
+---
+
+## **9.7 Deploy the Dev Environment** *(Dev only)*
+
+The dev workspace creates a fully isolated parallel stack (`mrbeefy-dev-*`) at `dev.mrbeefy.academy`. Follow the same backend-first order as prod.
+
+**Backend dev:**
+```bash
+cd backend/IaC
+terraform workspace new dev        # first time only — skip if already exists
+terraform workspace select dev
+terraform apply
+terraform output function_url_domain
+# Copy the dev function_url_domain output
+```
+
+**Update `frontend/IaC/terraform.tfvars` with the dev domain, then:**
+
+```bash
+cd frontend/IaC
+terraform workspace new dev        # first time only
+terraform workspace select dev
+terraform apply
+```
+
+**Get the CloudFront key pair ID** (needed to generate signed cookies):
+```bash
+terraform output cloudfront_key_pair_id
+# Copy this value for step 9.8
+```
+
+---
+
+## **9.8 Generate a Signed Cookie for Browser Access** *(Dev only)*
+
+> **What this does:** Produces three cookie values that grant your browser access to `dev.mrbeefy.academy`. Without them, CloudFront returns 403. The cookies expire after the window you set — regenerate them when they do.
+
+Install the signing tool (one time):
+```bash
+npm install -g aws-cloudfront-sign
+```
+
+Generate the cookies. Replace `YOUR_KEY_PAIR_ID` with the value from step 9.7:
+```bash
+CF_KEY_PAIR_ID="YOUR_KEY_PAIR_ID"
+
+node -e "
+const cf = require('aws-cloudfront-sign');
+const cookies = cf.getSignedCookies('https://dev.mrbeefy.academy/*', {
+  keypairId: '$CF_KEY_PAIR_ID',
+  privateKeyPath: './cf-dev-private.pem',
+  expireTime: Math.floor(Date.now() / 1000) + 86400  // 24 hours
+});
+console.log(JSON.stringify(cookies, null, 2));
+"
+```
+
+The output will look like:
+```json
+{
+  "CloudFront-Policy": "eyJTdGF0ZW...",
+  "CloudFront-Signature": "nqX3Td...",
+  "CloudFront-Key-Pair-Id": "APKA..."
+}
+```
+
+Copy all three values for the next step.
+
+---
+
+## **9.9 Set the Cookie in Your Browser** *(Dev only)*
+
+Open Chrome or Edge and navigate to `https://dev.mrbeefy.academy`.
+
+Open **DevTools** (`F12`) → **Application** tab → **Cookies** (left sidebar) → `https://dev.mrbeefy.academy`
+
+Click the **+** button and add each cookie exactly as shown:
+
+| Name | Value | Domain | Path | Secure |
+|---|---|---|---|---|
+| `CloudFront-Policy` | (from step 9.8) | `dev.mrbeefy.academy` | `/` | ✓ |
+| `CloudFront-Signature` | (from step 9.8) | `dev.mrbeefy.academy` | `/` | ✓ |
+| `CloudFront-Key-Pair-Id` | (from step 9.8) | `dev.mrbeefy.academy` | `/` | ✓ |
+
+Hard-refresh the page (`Ctrl+Shift+R`). The site loads normally.
+
+> **When cookies expire:** Repeat steps 9.8 and 9.9 only. The infrastructure and key pair do not need to be recreated.
+
+> **Testing from a new browser or device:** Repeat steps 9.8 and 9.9 on that browser. The private key must be accessible wherever you run the signing command.
+
+---
+
+# **10. Monitoring Workflow**
+
+### **10.1 CloudWatch**
+- Lambda logs
+- CloudFront access logs (optional)
+
+### **10.2 CloudFront**
+- Cache hit/miss metrics
+- Optional standard logs
+
+### **10.3 Bedrock**
+- KB ingestion job status
+- Agent invocation metrics
+
+---
+
+# **11. Summary**
 
 The Mr. Beefy workflow is a fully serverless, tightly integrated system that:
 
-- Delivers a global frontend  
-- Routes chat requests through CloudFront  
-- Executes logic in Lambda  
-- Delegates reasoning to Bedrock  
-- Retrieves context from a vectorized Knowledge Base  
-- Automates lifecycle operations via CI/CD  
-- Maintains infrastructure via Terraform  
+- Delivers a global frontend
+- Routes chat requests through CloudFront to Lambda Function URL
+- Validates every request via secret header before touching Bedrock
+- Streams responses token-by-token via SSE
+- Delegates reasoning to Bedrock
+- Retrieves context from a vectorized Knowledge Base
+- Automates lifecycle operations via CI/CD
+- Maintains infrastructure via Terraform
 
-This workflow ensures the system is scalable, maintainable, secure, and production‑ready.
+This workflow ensures the system is scalable, maintainable, secure, and production-ready.
 
 ---

@@ -13,15 +13,15 @@ The system consists of four major layers:
    - S3 static hosting with Origin Access Control (OAC)  
    - Custom domain + ACM certificate + Route53  
 
-2. **API Layer**  
-   - API Gateway HTTP API  
-   - CloudFront → API Gateway integration  
-   - `/chat` endpoint mapped to Lambda  
+2. **API Layer**
+   - Lambda Function URL with response streaming (`invoke_mode = RESPONSE_STREAM`)
+   - CloudFront → Function URL integration
+   - `/chat` routed directly to Lambda with no intermediate gateway
 
-3. **Compute Layer**  
-   - Node.js 20 Lambda function  
-   - Bedrock Agent Runtime client  
-   - Environment variables for Agent ID + Alias ID  
+3. **Compute Layer**
+   - Node.js 20 Lambda function with `awslambda.streamifyResponse`
+   - Bedrock Agent Runtime client streaming SSE chunks as they arrive
+   - Environment variables for Agent ID, Alias ID, and Gateway Secret
 
 4. **AI Layer**  
    - Bedrock Agent  
@@ -51,11 +51,11 @@ CloudFront serves as the global CDN and routing layer.
    - Only CloudFront can read from the bucket  
    - S3 bucket policy restricts access via `AWS:SourceArn`  
 
-2. **API Gateway Origin**
-   - Domain: `<api-id>.execute-api.<region>.amazonaws.com`  
-   - **origin_path = "/prod"** to map CloudFront `/chat` → API Gateway `/prod/chat`  
-   - HTTPS enforced  
-   - TLSv1.2  
+2. **Lambda Function URL Origin**
+   - Domain: `<url-id>.lambda-url.us-east-1.on.aws`
+   - No `origin_path` — requests go directly to the function
+   - HTTPS enforced, TLSv1.2
+   - `compress = false` on the `/chat` behavior — required for SSE streaming (compression forces buffering)
 
 ### **Behaviors**
 - **Default behavior** → S3 frontend  
@@ -69,9 +69,10 @@ CloudFront serves as the global CDN and routing layer.
   - Origin request policy: forwards `Content-Type` header + all query strings  
 
 ### **Security**
-- ACM certificate for `mrbeefy.academy`  
-- SNI‑only  
-- Security headers policy applied to frontend  
+- ACM certificate for `mrbeefy.academy` (prod) / `dev.mrbeefy.academy` (dev)
+- SNI‑only
+- Security headers policy applied to frontend
+- **Dev only:** Signed cookies required — CloudFront returns 403 to any request without a valid signed cookie  
 
 ## **2.3 DNS**
 - Route53 A‑record alias → CloudFront distribution  
@@ -81,40 +82,40 @@ CloudFront serves as the global CDN and routing layer.
 
 # **3. API Architecture**
 
-## **3.1 API Gateway (HTTP API)**
-- Protocol: **HTTP API** (not REST API)  
-- Stage: **prod**  
-- Stage does **not** appear in CloudFront URL due to origin_path mapping  
-- CORS enabled:
-  - Allowed origins: `https://mrbeefy.academy`  
-  - Allowed methods: `OPTIONS, POST`  
-  - Allowed headers: `content-type`  
+## **3.1 Lambda Function URL**
+- `authorization_type = "NONE"` — Lambda validates all access itself via the gateway secret header
+- `invoke_mode = "RESPONSE_STREAM"` — enables true SSE streaming; Lambda writes chunks to the response as Bedrock produces them
+- No API Gateway, no stages, no managed CORS — the Function URL is a direct HTTPS endpoint consumed only by CloudFront
 
-## **3.2 Routes**
-- **POST /chat**  
-  - Integrated with Lambda via AWS_PROXY  
-  - Payload format version: 2.0  
+## **3.2 Gateway Secret**
+CloudFront injects `x-cloudfront-secret` as a custom header on every request forwarded to the Function URL origin. Lambda checks this header before doing anything else and returns 403 if it is absent or wrong.
 
-## **3.3 Lambda Invocation Permissions**
-Lambda permission allows API Gateway to invoke the function:
+The raw Function URL (`https://<id>.lambda-url.us-east-1.on.aws`) is publicly reachable by anyone who discovers it, but without the secret header every request is rejected immediately.
+
+## **3.3 Streaming Response Format**
+Lambda streams responses as **Server-Sent Events (SSE)**:
 
 ```
-lambda:InvokeFunction
-source_arn = <api-gateway-execution-arn>/*/*
+data: {"token": "Hello"}\n\n
+data: {"token": ", world"}\n\n
+data: [DONE]\n\n
 ```
+
+The browser reads chunks via `fetch` + `ReadableStream` and appends tokens to the message bubble as they arrive. Errors stream as `data: {"error": "..."}` before the stream closes.
 
 ---
 
 # **4. Compute Architecture (Lambda)**
 
 ## **4.1 Lambda Function**
-- Runtime: **Node.js 20.x**  
-- Handler: `index.handler`  
-- Timeout: 30 seconds  
-- Deployed via CI/CD (zip artifact)  
+- Runtime: **Node.js 20.x**
+- Handler: `index.handler`
+- Timeout: 30 seconds
+- Deployed via CI/CD (zip artifact)
 - Environment variables:
   - `AGENT_ID`
-  - `AGENT_ALIAS_ID` (updated by CI/CD after alias creation)  
+  - `AGENT_ALIAS_ID` (updated by CI/CD after alias creation)
+  - `GATEWAY_SECRET` (set by Terraform from `terraform.tfvars`, never committed)  
 
 ## **4.2 Lambda IAM Role**
 Permissions include:
@@ -200,7 +201,8 @@ CI/CD handles all dynamic operations:
 - Trigger KB ingestion  
 - Associate KB with agent  
 - Create alias if missing  
-- Update Lambda environment variables with alias ID  
+- Update Lambda environment variables (AGENT_ID, AGENT_ALIAS_ID, GATEWAY_SECRET)
+- Store `function_url_domain` in SSM for frontend pipeline consumption
 
 ## **7.2 Why CI/CD Owns This**
 - Bedrock agent versions and aliases are dynamic  
@@ -212,14 +214,14 @@ CI/CD handles all dynamic operations:
 # **8. Terraform Architecture**
 
 ## **8.1 Terraform Owns**
-- S3 buckets  
-- IAM roles and policies  
-- Lambda function (static definition)  
-- API Gateway  
-- CloudFront  
-- Route53  
-- ACM certificate  
-- Bedrock Agent (DRAFT definition only)  
+- S3 buckets
+- IAM roles and policies
+- Lambda function (static definition)
+- Lambda Function URL
+- CloudFront
+- Route53
+- ACM certificate
+- Bedrock Agent (DRAFT definition only)
 
 ## **8.2 Terraform Does NOT Own**
 - Agent versions  
@@ -239,44 +241,87 @@ POST https://mrbeefy.academy/chat
 ```
 
 ### **2. CloudFront behavior matches `/chat`**
-- Forwards request to API Gateway origin  
-- Prepends `/prod` via origin_path  
+- Forwards request to the Lambda Function URL origin
+- Injects `x-cloudfront-secret` custom header
+- `compress = false` — ensures CloudFront does not buffer the streaming response
 
-### **3. API Gateway receives**
+### **3. Lambda Function URL receives**
 ```
-POST /prod/chat
+POST https://<url-id>.lambda-url.us-east-1.on.aws
 ```
+- Lambda validates the `x-cloudfront-secret` header → 403 if missing or wrong
+- Lambda opens an SSE response stream
 
-### **4. API Gateway invokes Lambda**
-- Payload format v2.0  
-- Lambda receives user message  
+### **4. Lambda calls Bedrock Agent Runtime**
+- Using Agent ID + Alias ID
+- Bedrock streams response chunks back to Lambda
 
-### **5. Lambda calls Bedrock Agent Runtime**
-- Using Agent ID + Alias ID  
+### **5. Lambda streams SSE chunks**
+- Each Bedrock chunk is written to the response stream immediately as `data: {"token": "..."}\n\n`
+- Browser receives and renders tokens progressively — no waiting for full response
 
 ### **6. Bedrock Agent**
-- Searches Knowledge Base  
-- Retrieves relevant documents  
-- Generates response via Nova Pro  
+- Searches Knowledge Base
+- Retrieves relevant documents
+- Generates response via Nova Pro (streamed)
 
 ### **7. Response flows back**
-Agent → Lambda → API Gateway → CloudFront → Browser
+Agent (streaming) → Lambda (SSE) → CloudFront → Browser (live render)
 
 ---
 
-# **10. Final Architecture Summary**
+# **10. Multi-Environment Architecture**
+
+The system uses **Terraform workspaces** to maintain isolated environments within the same AWS account.
+
+| Workspace | Domain | Access | Function URL |
+|---|---|---|---|
+| `default` (prod) | `mrbeefy.academy` | Public | Secret header required |
+| `dev` | `dev.mrbeefy.academy` | Signed cookies required | Secret header required |
+
+## **10.1 Workspace Naming**
+All resource names are prefixed by workspace:
+- prod: `mrbeefy-*`
+- dev: `mrbeefy-dev-*`
+
+State is automatically isolated: prod state lives at `global/terraform.tfstate`, dev at `env:/dev/global/terraform.tfstate`.
+
+## **10.2 Dev Access Control**
+The dev CloudFront distribution enforces **signed cookies**:
+
+1. Developer generates an RSA key pair locally (private key never leaves the machine)
+2. Public key is uploaded to CloudFront via Terraform as a trusted key group
+3. Developer generates a signed cookie offline using the private key (valid window of their choice)
+4. Cookie is set in the browser once — all requests to `dev.mrbeefy.academy` are then authorized
+5. Anyone without a valid signed cookie receives a 403
+
+See the Workflow wiki for the step-by-step signed cookie setup.
+
+## **10.3 Function URL Protection (Both Environments)**
+The raw Lambda Function URL (`https://{id}.lambda-url.us-east-1.on.aws`) is protected in both environments:
+
+- CloudFront injects `x-cloudfront-secret` on every request forwarded to the API origin
+- Lambda validates the header and returns 403 if it is absent or does not match `GATEWAY_SECRET`
+- The secret is set via `terraform.tfvars` (gitignored) and never committed to the repository
+
+---
+
+# **11. Final Architecture Summary**
 
 Mr. Beefy is a fully serverless, production‑grade AI platform with:
 
-- Global CDN delivery  
-- Secure static hosting  
-- API routing via CloudFront  
-- HTTP API with clean routing  
-- Lambda compute with Bedrock integration  
-- Knowledge Base retrieval + embeddings  
-- Vector store indexing  
-- Automated CI/CD lifecycle  
-- Fully IaC‑managed infrastructure  
+- Global CDN delivery
+- Secure static hosting
+- API routing via CloudFront to Lambda Function URL
+- SSE streaming responses — tokens appear as Bedrock generates them
+- Lambda compute with Bedrock integration
+- Knowledge Base retrieval + embeddings
+- Vector store indexing
+- Automated CI/CD lifecycle
+- Fully IaC‑managed infrastructure
+- Multi-environment support via Terraform workspaces
+- Lambda Function URL protected by CloudFront secret header (both environments)
+- Dev environment gated by CloudFront signed cookies
 
 This architecture is scalable, reproducible, cost‑efficient, and designed for long‑term maintainability.
 

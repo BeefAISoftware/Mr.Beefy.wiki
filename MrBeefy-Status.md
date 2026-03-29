@@ -186,6 +186,52 @@ That’s the real story of Mr. Beefy.
 
 ---
 
+# **🔐 Multi-Environment Support and Security Hardening**
+
+## **Overview**
+The platform now supports two fully isolated environments within the same AWS account using Terraform workspaces: `default` (prod) and `dev`. Alongside this, the API backend — previously reachable by anyone who discovered the URL — is protected in both environments.
+
+---
+
+## **What Changed**
+
+### **Lambda Function URL Protected by Secret Header**
+API Gateway was replaced by a Lambda Function URL (required for SSE streaming). The raw Function URL (`https://{id}.lambda-url.us-east-1.on.aws`) is publicly reachable by default. It is now protected by a shared secret:
+
+- CloudFront injects an `x-cloudfront-secret` header on every request it forwards to the Function URL origin
+- Lambda validates this header and returns 403 for any request missing it
+- Direct Function URL access without the secret is rejected immediately — no Bedrock call is made
+- The secret lives in Terraform state and GitHub secrets — it is never committed to the repository
+
+This applies to both prod and dev.
+
+### **Dev Environment**
+A `dev` Terraform workspace creates a fully isolated parallel stack:
+
+- All AWS resources prefixed `mrbeefy-dev-*`
+- Hosted at `dev.mrbeefy.academy`
+- Own Terraform state (`env:/dev/...` in the same S3 bucket)
+- Requires the developer to set up signed cookies to access it
+
+### **Dev Access via Signed Cookies**
+The dev CloudFront distribution requires a valid CloudFront signed cookie for every request. This means:
+
+- Only the developer (who holds the RSA private key) can generate valid cookies
+- The public key is uploaded to CloudFront via Terraform — not a secret
+- The private key lives locally and is never committed
+- Unauthenticated requests receive a 403
+
+See the Workflow wiki for the full setup guide.
+
+---
+
+## **What Was Not Changed**
+- Prod (`mrbeefy.academy`) remains publicly accessible — unchanged behavior for end users
+- No existing resource names, state, or configurations were modified for the `default` workspace
+- The `gateway_secret` variable is the only new input required for a prod re-apply
+
+---
+
 # **📚 Knowledge Base Ingestion Pipeline (Dedicated Workflow)**
 
 ## **Overview**
@@ -277,6 +323,41 @@ The backend still owns ingestion during deploys, but the KB pipeline now owns in
 
 ---
 
+# **⚡ SSE Streaming Responses**
+
+## **Overview**
+Chat responses now stream token-by-token from Bedrock to the browser. Instead of waiting for the full response to generate, users see words appear progressively — the same typing effect used by modern AI chat interfaces.
+
+---
+
+## **What Changed**
+
+### **Lambda Handler**
+- Replaced the standard handler with `awslambda.streamifyResponse`
+- Bedrock chunks are piped directly to the response stream as they arrive
+- Output formatted as Server-Sent Events: `data: {"token": "..."}\n\n`
+- Final sentinel: `data: [DONE]\n\n`
+- Content-Type set to `text/event-stream`
+
+### **Infrastructure**
+- API Gateway removed — replaced with Lambda Function URL (`invoke_mode = RESPONSE_STREAM`)
+- `compress = false` set on the `/chat` CloudFront behavior — required to prevent response buffering
+- No API Gateway stages, CORS config, or routes needed — the Function URL is a direct HTTPS endpoint consumed only by CloudFront
+
+### **Frontend**
+- `fetch` + `ReadableStream` reads SSE chunks as they arrive
+- Each token is appended to the assistant message bubble in real time
+- Streaming state disables the send button and textarea while a response is in progress
+- A blinking cursor (`▍`) is shown on the active assistant bubble during streaming
+- Cursor and disabled state are removed when `[DONE]` is received
+
+---
+
+## **Cost Impact**
+Zero. Streaming does not change token count, request count, or total bytes transferred. Bedrock, Lambda, and CloudFront costs are identical to the non-streaming implementation. The only cost change is the removal of API Gateway, which saves $1.00/million requests — negligible at personal/portfolio scale but eliminates one service entirely.
+
+---
+
 # **🖥️ Frontend UI Updates**
 
 ## **Overview**
@@ -323,70 +404,55 @@ This makes the UI feel responsive and intuitive during longer prompts.
 ---
 
 ## **4. Message Bubble Redesign**
-User and assistant messages now have distinct, polished visual treatments:
+User and assistant messages have distinct visual treatments derived from the brand palette:
 
 ### **User Messages**
-- Right‑aligned  
-- Soft blue bubble  
-- High‑contrast text  
-- Subtle shadow  
+- Right-aligned
+- Muted teal bubble (`rgba(61,107,107,0.75)`)
+- Teal border
+- Light teal text
 
 ### **Assistant Messages**
-- Left‑aligned  
-- Warm white bubble  
-- Clean typography  
-- Balanced spacing  
+- Left-aligned
+- Near-black bubble with subtle teal border
+- High-readability light text
 
-Both bubble types support Markdown formatting and long‑form content.
-
----
-
-## **5. Glassy, Modern Chat Container**
-The chat box now matches the aesthetic of the rest of the site:
-
-- Semi‑transparent background  
-- Subtle blur effect  
-- Rounded corners  
-- Soft shadows  
-- Harmonized with the dark content card  
-
-This creates a cohesive visual identity across the entire page.
+Both bubble types support Markdown formatting and long-form content.
 
 ---
 
-## **6. Updated Scrollbar Styling**
-The message container now uses a minimal, modern scrollbar:
-
-- Narrow width  
-- Soft white thumb  
-- Rounded edges  
-- Non‑intrusive appearance  
-
-This keeps the UI clean while still providing usability.
+## **5. Brand Identity: Beef AI Software Logo**
+The Beef AI Software logo is displayed in the hero section above the page title and used as the browser favicon. The black background was removed from the PNG using a purpose-built Node.js script (`remove-black-bg.mjs`) that makes near-black pixels transparent using only Node.js built-in modules — no npm dependencies.
 
 ---
 
-## **7. Unified Color and Typography System**
-The chat UI now inherits the same design language as the rest of the platform:
+## **6. Dark Theme with Teal Accent Palette**
+The entire site now uses a dark theme derived from the logo:
 
-- Consistent font stack  
-- Harmonized color palette  
-- Balanced spacing and margins  
-- Improved readability on dark backgrounds  
+- **Background:** pure black
+- **Shell and card:** dark teal-tinted surfaces — distinct from the background without being obviously colored
+- **Accent color:** `#5b9090` — sampled directly from the logo’s "BEEF AI SOFTWARE" text
+- **Buttons, borders, scrollbars, cursor:** all use the teal accent
 
-This makes the UI feel like a first‑class part of the Mr. Beefy experience.
+---
+
+## **7. Typography: Permanent Marker + Nunito**
+- **Permanent Marker** (Google Fonts) for the page title and section headings — matches the brush-lettered logo style
+- **Nunito** for body text and UI elements — clean, readable, and friendly
+
+---
+
+## **8. Minimal Teal Scrollbar**
+The message container scrollbar uses the teal accent color, keeping visual consistency without being intrusive.
 
 ---
 
 # **🚀 Impact**
-These updates transform the frontend from a functional prototype into a polished, user‑friendly interface:
+These updates transform the frontend from a functional prototype into a polished, branded interface:
 
-- Better readability for complex agent responses  
-- More natural input behavior  
-- Aesthetic consistency across the entire site  
-- A chat experience that feels intentional and product‑ready  
-- Stronger alignment with the platform’s engineering philosophy  
-
-The UI is now ready for future enhancements like streaming responses, typing indicators, and agent‑side metadata visualization.
+- Strong visual identity tied directly to the Beef AI Software brand
+- Cohesive dark palette that feels intentional, not default
+- Typography that reinforces the hand-crafted, engineering-first personality
+- A chat experience that is product-ready and visually distinctive
 
 ---

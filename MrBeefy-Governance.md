@@ -29,8 +29,8 @@ Terraform owns:
 - CloudFront distribution  
 - Route53 DNS records  
 - ACM certificates  
-- API Gateway HTTP API  
-- Lambda function definition  
+- Lambda Function URL
+- Lambda function definition
 - IAM roles and policies  
 - Bedrock Agent (DRAFT definition only)  
 
@@ -67,9 +67,9 @@ CI/CD is the **single source of truth** for runtime configuration and agent life
 
 At runtime:
 
-- **CloudFront** owns request routing and caching  
-- **API Gateway** owns request validation and Lambda invocation  
-- **Lambda** owns request processing and Bedrock invocation  
+- **CloudFront** owns request routing and caching
+- **Lambda Function URL** owns request receipt and secret validation
+- **Lambda** owns request processing and Bedrock invocation
 - **Bedrock Agent** owns reasoning and retrieval  
 - **Bedrock Knowledge Base** owns vector search and document retrieval  
 
@@ -90,8 +90,7 @@ All infrastructure changes must:
 No manual changes are permitted in:
 
 - CloudFront  
-- API Gateway  
-- IAM  
+- IAM
 - S3 bucket configuration  
 - Route53  
 - Lambda configuration (except environment variables updated by CI/CD)
@@ -140,14 +139,22 @@ No role may be expanded without explicit justification.
 ---
 
 ## **4.2 Network Governance**
-- All traffic is HTTPS‑only  
-- CloudFront terminates TLS  
-- API Gateway enforces HTTPS  
-- No public S3 access  
-- No public KB access  
-- No public Lambda URLs  
+- All traffic is HTTPS-only
+- CloudFront terminates TLS
+- Lambda Function URL enforces HTTPS
+- No public S3 access
+- No public KB access
+- Lambda Function URL is protected by a shared secret header — direct calls without the header return 403
+- Dev CloudFront distribution is protected by CloudFront signed cookies — unauthenticated requests return 403
 
 ---
+
+## **4.4 Secret Governance**
+- `gateway_secret` is set in `terraform.tfvars` (gitignored) in both `backend/IaC/` and `frontend/IaC/`
+- The same value must be used in both stacks
+- The secret lives in Terraform state, which is encrypted at rest in S3
+- The CloudFront signed-cookie private key is stored only on the developer's local machine and is never committed
+- `terraform.tfvars` files must be added to `.gitignore` — committing them exposes the secret
 
 ## **4.3 Data Governance**
 - KB files are stored in S3 with restricted access  
@@ -160,10 +167,8 @@ No role may be expanded without explicit justification.
 # **5. Operational Governance**
 
 ## **5.1 Logging**
-- Lambda logs are required  
-- API Gateway access logs are required  
-- API Gateway execution logs are required  
-- CloudFront logs are optional but recommended  
+- Lambda logs are required
+- CloudFront logs are optional but recommended
 
 Logs must not contain:
 
@@ -177,9 +182,8 @@ Logs must not contain:
 ## **5.2 Monitoring**
 Monitoring includes:
 
-- Lambda error rates  
-- API Gateway 4xx/5xx rates  
-- CloudFront cache hit/miss ratios  
+- Lambda error rates
+- CloudFront cache hit/miss ratios
 - KB ingestion job status  
 - Bedrock agent invocation metrics  
 

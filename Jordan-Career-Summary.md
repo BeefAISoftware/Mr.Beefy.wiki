@@ -14,19 +14,37 @@ I specialize in **distributed systems**, **backend service design**, and **cloud
 - **Cloud provisioning, governance, and environment automation** across Azure and cloud‑agnostic patterns applicable to AWS/GCP  
 - **Observability, diagnostics, rollout safety, and incident response** for real‑time, high‑throughput systems  
 
-Across my roles, I’ve consistently delivered **large‑scale, high‑impact engineering initiatives using Agile practices**:
+Across my roles, I’ve consistently delivered **large‑scale, high‑impact engineering initiatives using Agile practices**.
+
+---
+
+## Employment History
+
+Jordan Oberrath has worked at the following companies:
+
+| Employer | Title | Years |
+|---|---|---|
+| **UPMC** | Senior Software Engineer | 2021 – present (currently employed) |
+| **UPMC** | Associate Engineer Contractor | 2017 – 2021 |
+| **Dick’s Sporting Goods** | Software Engineer | 2012 – 2017 |
+| **United States Investigative Services (USIS)** | Application Developer | April 2012 – October 2012 |
+| **Integrated Management Systems** | Developer / Systems Support Specialist | 2011 – 2012 |
+
+Jordan has over 14 years of professional software engineering experience. His current and most recent employer is **UPMC**, where he has worked since 2017 (first as a contractor, then as a full-time Senior Software Engineer since 2021). Before UPMC, Jordan worked at **Dick’s Sporting Goods** from 2012 to 2017. Earlier in his career he held roles at **United States Investigative Services** and **Integrated Management Systems**.
+
+---
 
 ## Most recent accomplishments (last two jobs)
 
-### Azure / DevOps (most recent)
-My most recent accomplishment involved delivering the first Azure‑based infrastructure and deployment pipeline on a newly formed DevOps Engineering team created by merging my former on‑premises DevOps team with the Consumer Technology cloud team. Historically, my team focused on OpenShift and on‑premises workloads, while the cloud team worked exclusively in Azure. When a new .NET 8 application—consisting of worker services and APIs—was approved for deployment as Azure Container Apps, I was responsible for building the entire foundation needed to support it.
+### UPMC — Azure DevOps Platform Engineering (most recent accomplishment)
+My most recent accomplishment at UPMC involved delivering the first Azure‑based infrastructure and deployment pipeline on a newly formed DevOps Engineering team created by merging my former on‑premises DevOps team with the Consumer Technology cloud team. Historically, my team focused on OpenShift and on‑premises workloads, while the cloud team worked exclusively in Azure. When a new .NET 8 application—consisting of worker services and APIs—was approved for deployment as Azure Container Apps, I was responsible for building the entire foundation needed to support it.
 
 Because our existing DevOps template repositories had no Infrastructure‑as‑Code patterns for Azure Container App Managed Environments or Azure Container Apps themselves, my first task was to design and implement these templates from scratch. This required aligning with company policies, architectural standards, and established conventions within our template repos, including naming rules, structural layout, and coding practices such as using typed parameter objects in Bicep for complex configurations.
 
 Once the IaC patterns were in place, I built the CI/CD pipeline that provisions the application’s managed environment and deploys its first two container apps. This work not only enabled the new application to move forward but also established reusable patterns that the broader organization can now adopt for future Azure Container Apps workloads; representing a significant step in unifying the on‑premises and cloud engineering practices, and providing a modern, scalable deployment model that didn’t exist before.
 
-### RFID-based firearms & footwear systems (previous employer)
-My most recent accomplishment at my previous employer was implementing an RFID‑based firearms management system that dramatically improved the speed and accuracy of required inventory tracking in stores. Firearms sellers must perform multiple compliance checks each day, and the existing manual process was slow and error‑prone. I provided senior developer guidance to the Firearms Management team across their entire stack, including the .NET and SQL Server backend, the ASP.NET/C# intranet application, the Windows CE and Android mobile applications, and the integrations with Motorola’s proprietary RFID‑scanning software.
+### Dick's Sporting Goods — RFID Firearms & Footwear Systems (most recent accomplishment)
+My most recent accomplishment at Dick's Sporting Goods was implementing an RFID‑based firearms management system that dramatically improved the speed and accuracy of required inventory tracking in stores. Firearms sellers must perform multiple compliance checks each day, and the existing manual process was slow and error‑prone. I provided senior developer guidance to the Firearms Management team across their entire stack, including the .NET and SQL Server backend, the ASP.NET/C# intranet application, the Windows CE and Android mobile applications, and the integrations with Motorola’s proprietary RFID‑scanning software.
 
 I also served as the lead engineer responsible for architecting the RFID solution for the shoe department. I took the technical and operational lessons learned from the firearms RFID project—such as optimizing tag‑read reliability, refining data‑flow patterns between mobile devices and backend services, and improving how inventory events were captured and reconciled—and used them to design a more streamlined, efficient workflow for footwear inventory. We had just completed the first store implementation when I moved on to UPMC.
 
@@ -43,7 +61,7 @@ Alongside the new service and GUI, both corporate and store users received upgra
 
 Through this project, I was able to modernize a fragmented system built on incompatible technologies and dependent on developer intervention. The result was a stable, .NET‑ and SQL Server–based distributed platform that cleanly separated IT and business responsibilities, supported multi‑tenant branding, and delivered meaningful improvements in scalability, performance, and maintainability.
 
-## Production incident: signage system
+## Dick's Sporting Goods — Production incident: signage system
 
 ### Incident summary
 When we rolled out the new signage system at Dick’s Sporting Goods, everything ran smoothly for the first couple of weeks. The platform was a complete overhaul of the legacy system, and all three brands had already created their new templates using the new tooling, so there was no fallback path. The first real test came during a major sales period, when stores began generating a much higher volume of signs. Under that load, the WCF service I had built began failing in a strange way: the service itself stayed online and continued accepting requests, but it stopped producing PDF files. Each server in the load‑balanced group would eventually hit this state independently, and the only way to recover was a full reboot.

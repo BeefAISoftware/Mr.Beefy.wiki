@@ -39,11 +39,10 @@
 - AWS (Bedrock, Lambda, API Gateway, CloudFront OAC, S3, SNS/SQS, DynamoDB, OpenSearch, Step Functions, SageMaker, Bedrock Agents)  
 
 ### **Containerization & Orchestration**
-- Docker  
-- Kubernetes  
-- OpenShift  
-- Containerized production workloads  
-- Deployment automation for container platforms  
+- Docker
+- OpenShift
+- Containerized production workloads
+- Deployment automation for container platforms
 
 ### **Infrastructure‑as‑Code (IaC)**
 - Bicep  
@@ -95,7 +94,7 @@
 - Retrieval‑augmented generation (RAG) patterns  
 - Vector store architecture (S3 Vector Store)  
 - Embedding models (Titan V2)  
-- Foundation model integration (Nova Pro, SageMaker models)  
+- Foundation model integration (Claude 3.5 Haiku, SageMaker models)
 
 ### **Serverless Architecture**
 - AWS Lambda (Node.js / Python)  
@@ -203,7 +202,7 @@
 - Standardized feature‑flag usage across distributed systems  
 
 ### **Containerized Production Systems**
-- Supported Docker, Kubernetes, and OpenShift workloads  
+- Supported Docker and OpenShift workloads  
 - Improved reliability and performance for mission‑critical services  
 
 ### **AI Agent Platform (Mr. Beefy)**

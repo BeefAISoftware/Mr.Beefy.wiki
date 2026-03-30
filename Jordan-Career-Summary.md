@@ -82,6 +82,7 @@ The permanent fix was ultimately a combination of updating the third‑party lib
 
 ## UPMC — Senior Software Engineer
 **Aug 2017 – Present (currently employed)**
+*All work described in this section was performed as a professional employee of UPMC. These are employer-directed engineering projects, not personal side projects.*
 
 ### SaaS Platform & Product Context
 - Contributed to the architecture and development of a multi‑tenant SaaS platform used by healthcare providers and patients to share, view, and manage medical information.
@@ -121,6 +122,7 @@ The permanent fix was ultimately a combination of updating the third‑party lib
 
 ## Dick’s Sporting Goods — Software Engineer
 **Oct 2012 – Aug 2017**
+*All work described in this section was performed as a professional employee of Dick’s Sporting Goods. These are employer-directed engineering projects, not personal side projects.*
 
 ### Enterprise Architecture & Platform Modernization
 - Architected and led the end‑to‑end redesign of the company’s enterprise signage platform, transforming a fragile, partially GUI‑based C++ rules engine into a fully modern .NET‑based distributed system still used in production today.
@@ -150,6 +152,7 @@ The permanent fix was ultimately a combination of updating the third‑party lib
 
 ## United States Investigative Services — Application Developer
 **Apr 2012 – Oct 2012**
+*All work described in this section was performed as a professional employee of United States Investigative Services. These are employer-directed engineering projects, not personal side projects.*
 
 - Maintained and enhanced ASP.NET and C# intranet and extranet applications used by private investigators performing government‑contracted background checks for federal clearance levels.
 - Worked within a service‑oriented architecture, supporting distributed workflows that handled sensitive investigative data across multiple internal systems.
@@ -161,6 +164,7 @@ The permanent fix was ultimately a combination of updating the third‑party lib
 
 ## Integrated Management Systems — Developer / Systems Support Specialist
 **Apr 2011 – Apr 2012**
+*All work described in this section was performed as a professional employee of Integrated Management Systems. These are employer-directed engineering projects, not personal side projects.*
 
 - Supported a suite of COBOL‑based business applications used by stone quarries and aggregate‑industry clients, troubleshooting system and network issues across customer environments.
 - Modernized legacy workflows by designing and developing VB.NET and SQL Server components that extended and enhanced the existing COBOL system.
@@ -180,9 +184,9 @@ The permanent fix was ultimately a combination of updating the third‑party lib
 - Messaging patterns and service‑bus architectures  
 
 ### **Cloud & Infrastructure**
-- Azure (AKS, App Service, API Management)  
-- Cloud‑agnostic patterns applicable to AWS/GCP  
-- Docker, Kubernetes, OpenShift  
+- Azure (App Service, API Management, Container Apps)
+- Cloud‑agnostic patterns applicable to AWS/GCP
+- Docker, OpenShift
 - Environment provisioning, configuration, governance  
 - IaC with Bicep, ARM, Terraform concepts  
 

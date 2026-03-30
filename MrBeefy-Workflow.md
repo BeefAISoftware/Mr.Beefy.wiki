@@ -70,7 +70,7 @@ https://mrbeefy.academy/chat
    - Embeds the query using Titan V2
    - Queries the S3 Vector Store
    - Retrieves relevant documents
-3. The agent generates a response using Nova Pro, streamed back in chunks.
+3. The agent generates a response using Claude 3.5 Haiku, streamed back in chunks.
 
 ### **3.6 Lambda Streams SSE Chunks**
 1. Each Bedrock chunk is written to the response stream immediately:
@@ -95,25 +95,38 @@ data: [DONE]\n\n
 # **4. Knowledge Base Workflow**
 
 ### **4.1 KB File Management**
-1. Machine‑readable KB files are stored in a dedicated folder in the repository.  
-2. CI/CD uploads these files to the Knowledge Base S3 bucket.
+KB files are generated from the GitHub wiki using a standalone two-pass chunker (`scripts/chunker.py`):
+
+**Pass 1 — Build sections:** Parses each wiki page by heading, capturing the full heading hierarchy as a context prefix (`[Source: X | Section: Y]`) on every chunk.
+
+**Pass 2 — Merge undersized sections:** Sections below 200 content characters are merged forward into the next sibling. Header-only sections (heading line with no body) are always merged. Merges never cross `##` boundaries. After merging, the prefix is promoted to the common ancestor heading.
+
+Constants: `MAX_CHARS = 2000`, `MIN_CONTENT_CHARS = 200`, `OVERLAP_CHARS = 150`.
+
+The chunker is called by `wiki-sync.yml` on every wiki update:
+```bash
+python3 scripts/chunker.py --wiki-dir wiki --out-dir knowledge
+```
+
+It is also reusable by other projects via `--wiki-dir` and `--out-dir` flags.
 
 ### **4.2 Ingestion Workflow**
 **Exact behavior (no vague phrasing):**
 
-1. CI/CD calls the Bedrock Knowledge Base ingestion API to start a new ingestion job.  
-2. Bedrock performs the ingestion process:
-   - Reads documents from the KB S3 bucket  
-   - Generates embeddings using Titan V2  
-   - Writes vectors to the S3 Vector Store  
-   - Updates the vector index  
+1. CI/CD uploads the `/knowledge` directory to the KB S3 bucket.
+2. CI/CD calls the Bedrock Knowledge Base ingestion API to start a new ingestion job.
+3. Bedrock performs the ingestion process:
+   - Reads documents from the KB S3 bucket
+   - Generates embeddings using Titan V2
+   - Writes vectors to the S3 Vector Store
+   - Updates the vector index
 
 ### **4.3 Retrieval Workflow**
 During a chat request:
 
-1. The agent embeds the user query.  
-2. The agent queries the vector index.  
-3. Relevant documents are returned.  
+1. The agent embeds the user query.
+2. Lambda passes `numberOfResults: 15` via `sessionState.knowledgeBaseConfigurations` in the `InvokeAgentCommand`.
+3. The agent queries the vector index and retrieves up to 15 relevant chunks.
 4. The agent uses retrieved content to generate the final answer.
 
 ---

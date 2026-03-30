@@ -7,9 +7,9 @@
 
 # **1. Per-Service Cost Breakdown**
 
-## **1.1 Amazon Bedrock — Nova Pro (Dominant Cost)**
+## **1.1 Amazon Bedrock — Claude 3.5 Haiku (Dominant Cost)**
 
-Nova Pro is the primary cost driver. It is charged per token regardless of caching or streaming.
+Claude 3.5 Haiku is the primary cost driver. It is charged per token regardless of caching or streaming.
 
 | Metric | Rate |
 |---|---|
@@ -43,8 +43,8 @@ Titan V2 is used only during KB ingestion, not during chat.
 | Embedding tokens | ~$0.00002 / 1K tokens |
 
 **Per ingestion run:**
-- Current KB: ~200 chunks × ~1,200 chars each ≈ ~60,000 tokens
-- Cost per ingestion: ~$0.0012
+- Current KB: ~267 chunks × ~1,500 chars each ≈ ~100,000 tokens
+- Cost per ingestion: ~$0.002
 
 Even running ingestion daily, this is **~$0.04/month** — essentially free.
 
@@ -206,11 +206,11 @@ OpenSearch Serverless (the other Bedrock KB vector store option) has a minimum c
 
 ---
 
-## **5.4 Nova Pro Over Claude for Agent Reasoning**
+## **5.4 Claude 3.5 Haiku for Agent Reasoning**
 
-Claude models (Sonnet, Haiku) have higher per-token costs than Nova Pro. At ~$0.0022/request with Nova Pro, Claude Haiku would be slightly cheaper (~$0.0008–0.001/request) but Nova Pro produces higher-quality, more structured responses for agent workflows.
+Claude 3.5 Haiku was chosen because it offers strong reasoning quality for agent workflows at low cost. At ~$0.0008/1K input tokens and ~$0.004/1K output tokens, it is cost-effective for a portfolio-scale deployment.
 
-**Decision:** Nova Pro. Quality over marginal per-request savings at this scale.
+**Decision:** Claude 3.5 Haiku. Strong quality at low cost; native Bedrock integration via cross-region inference profile.
 
 ---
 
@@ -234,7 +234,7 @@ Multi-account setups provide stronger isolation but add cross-account IAM comple
 
 ## **6.1 Current Controls**
 - No per-user rate limiting — all requests hit Bedrock directly
-- No request caching — every unique question hits Nova Pro
+- No request caching — every unique question hits Claude 3.5 Haiku
 - No spend alerts configured
 
 ## **6.2 Recommended Controls**
@@ -264,7 +264,7 @@ Mr. Beefy costs almost nothing at personal/portfolio scale:
 - **Active demo traffic:** ~$2–$5/month
 - **Dev environment:** <$0.01/month when idle
 
-Bedrock Nova Pro token costs dominate everything else. All other services (Lambda, CloudFront, S3) are effectively rounding errors at this usage level. API Gateway has been removed from the architecture — its cost was $0.001/month at light use and it is no longer needed.
+Bedrock Claude 3.5 Haiku token costs dominate everything else. All other services (Lambda, CloudFront, S3) are effectively rounding errors at this usage level. API Gateway has been removed from the architecture — its cost was $0.001/month at light use and it is no longer needed.
 
 Streaming is implemented at zero additional cost. The architectural decisions documented in section 5 reflect cost awareness as a first-class engineering concern throughout the build.
 

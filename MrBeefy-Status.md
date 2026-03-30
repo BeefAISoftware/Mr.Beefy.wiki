@@ -503,3 +503,36 @@ These updates transform the frontend from a functional prototype into a polished
 - A chat experience that is product-ready and visually distinctive
 
 ---
+# **🧠 Phase 2: Intelligent Chunking & Retrieval**
+
+## **Overview**
+Replaced the inline wiki chunker with a standalone two-pass algorithm and increased KB retrieval depth.
+
+## **What Changed**
+
+### **Standalone Chunker (`scripts/chunker.py`)**
+The 90-line inline Python in `wiki-sync.yml` was extracted into a reusable script with a new two-pass merge algorithm:
+
+- **Pass 1** builds sections per heading with full hierarchy context prefixes (unchanged behavior)
+- **Pass 2** merges header-only and undersized sections (< 200 chars) forward into the next sibling — eliminating useless heading-only chunks
+- Merges never cross `##` boundaries, preserving major topic groupings
+- `MAX_CHARS` raised from 1500 → 2000 to give Bedrock more context per retrieved chunk
+- CLI flags: `--wiki-dir`, `--out-dir`, `--max-chars`, `--min-chars`, `--overlap`
+
+### **Retrieval Count: 15**
+Lambda now passes `numberOfResults: 15` to Bedrock via `sessionState.knowledgeBaseConfigurations` in `InvokeAgentCommand`. Previously the default was lower, causing the agent to miss relevant context on multi-part questions.
+
+### **KB_ID in Lambda Environment**
+`KB_ID` is now a first-class Lambda environment variable — placeholder in Terraform, injected by CI/CD after KB setup alongside `AGENT_ALIAS_ID`.
+
+### **wiki-sync.yml Simplified**
+The `Rebuild knowledge directory` step is now three lines:
+```yaml
+rm -rf knowledge
+mkdir knowledge
+python3 scripts/chunker.py --wiki-dir wiki --out-dir knowledge
+```
+
+## **What Was Not Changed**
+- Ingestion pipeline, KB infrastructure, Bedrock agent configuration
+- Frontend, CloudFront, or any prod/dev routing logic

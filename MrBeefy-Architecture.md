@@ -115,7 +115,8 @@ The browser reads chunks via `fetch` + `ReadableStream` and appends tokens to th
 - Environment variables:
   - `AGENT_ID`
   - `AGENT_ALIAS_ID` (updated by CI/CD after alias creation)
-  - `GATEWAY_SECRET` (set by Terraform from `terraform.tfvars`, never committed)  
+  - `KB_ID` (updated by CI/CD after KB setup)
+  - `GATEWAY_SECRET` (set by Terraform from `terraform.tfvars`, never committed)
 
 ## **4.2 Lambda IAM Role**
 Permissions include:
@@ -135,7 +136,7 @@ Lambda does **not** need direct access to S3 or vector store — the agent handl
 # **5. AI Architecture (Bedrock)**
 
 ## **5.1 Bedrock Agent**
-- Foundation model: **amazon.nova-pro-v1:0**  
+- Foundation model: **anthropic.claude-3-5-haiku-20241022-v1:0** (via US cross-region inference profile)
 - Instruction block defines:
   - KB usage rules  
   - Response rules  
@@ -201,7 +202,7 @@ CI/CD handles all dynamic operations:
 - Trigger KB ingestion  
 - Associate KB with agent  
 - Create alias if missing  
-- Update Lambda environment variables (AGENT_ID, AGENT_ALIAS_ID, GATEWAY_SECRET)
+- Update Lambda environment variables (AGENT_ID, AGENT_ALIAS_ID, KB_ID, GATEWAY_SECRET)
 - Store `function_url_domain` in SSM for frontend pipeline consumption
 
 ## **7.2 Why CI/CD Owns This**
@@ -263,7 +264,7 @@ POST https://<url-id>.lambda-url.us-east-1.on.aws
 ### **6. Bedrock Agent**
 - Searches Knowledge Base
 - Retrieves relevant documents
-- Generates response via Nova Pro (streamed)
+- Generates response via Claude 3.5 Haiku (streamed)
 
 ### **7. Response flows back**
 Agent (streaming) → Lambda (SSE) → CloudFront → Browser (live render)

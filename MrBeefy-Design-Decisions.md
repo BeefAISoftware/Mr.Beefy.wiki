@@ -169,21 +169,22 @@ This keeps the function small, predictable, and low-maintenance.
 ## **5.3 Environment Variables**
 Lambda receives:
 
-- `AGENT_ID`  
-- `AGENT_ALIAS_ID`  
+- `AGENT_ID`
+- `AGENT_ALIAS_ID`
+- `KB_ID`
 
-These are updated by CI/CD to avoid Terraform drift.
+`AGENT_ALIAS_ID` and `KB_ID` are placeholders in Terraform; CI/CD overwrites them with real values after alias creation and KB setup.
 
 ---
 
 # **6. Bedrock Agent Design Decisions**
 
-## **6.1 Nova Pro for Reasoning**
-Nova Pro was selected because:
+## **6.1 Claude 3.5 Haiku for Reasoning**
+Claude 3.5 Haiku was selected because:
 
-- Strong reasoning capabilities  
-- Fast response times  
-- High-quality output for agent workflows  
+- Strong reasoning capabilities for agent workflows
+- Low per-token cost at portfolio scale
+- Native Bedrock integration via cross-region inference profile (`us.anthropic.claude-3-5-haiku-20241022-v1:0`)
 
 ## **6.2 Titan V2 for Embeddings**
 Titan V2 was chosen because:
@@ -209,17 +210,28 @@ This ensures accuracy and consistency.
 ## **7.1 S3 Vector Store**
 Chosen because:
 
-- Fully managed  
-- Scales automatically  
-- Integrates with Titan embeddings  
-- No infrastructure to maintain  
+- Fully managed
+- Scales automatically
+- Integrates with Titan embeddings
+- No infrastructure to maintain
 
 ## **7.2 Explicit Ingestion**
 KB ingestion is triggered manually via CI/CD because:
 
-- AWS does not auto-ingest  
-- Ingestion should be deterministic  
-- KB updates should be intentional  
+- AWS does not auto-ingest
+- Ingestion should be deterministic
+- KB updates should be intentional
+
+## **7.3 Two-Pass Chunker (`scripts/chunker.py`)**
+The chunker uses a two-pass algorithm to produce high-quality chunks:
+
+- **Pass 1** splits markdown by heading, building `[Source: X | Section: Y]` context prefixes from the full heading hierarchy — so every chunk knows exactly where in the document it came from.
+- **Pass 2** merges undersized sections forward. Header-only sections and sections with fewer than 200 content chars are absorbed into the next sibling. This eliminates useless heading-only chunks without losing context.
+- Merges never cross `##` boundaries, preserving major topic groupings.
+- `MAX_CHARS = 2000` (up from 1500) gives Bedrock more context per retrieved chunk.
+
+## **7.4 Retrieval Count: 15**
+The Lambda `InvokeAgentCommand` passes `numberOfResults: 15` via `sessionState.knowledgeBaseConfigurations`. The default (without explicit config) was lower, which caused the agent to miss relevant chunks on multi-part questions. 15 results provides enough surface area for the agent to reason over without exceeding Claude 3.5 Haiku's context window at typical chunk sizes.
 
 ---
 

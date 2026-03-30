@@ -536,3 +536,63 @@ python3 scripts/chunker.py --wiki-dir wiki --out-dir knowledge
 ## **What Was Not Changed**
 - Ingestion pipeline, KB infrastructure, Bedrock agent configuration
 - Frontend, CloudFront, or any prod/dev routing logic
+
+---
+
+# **🧠 Phase 3: Agent Quality & Frontend Stability**
+
+## **Overview**
+Addressed agent identity failures, response formatting problems, CloudFront signed cookie instability, and knowledge base accuracy.
+
+---
+
+## **Agent Instruction Improvements**
+
+### **Identity — Non-Negotiable**
+The agent was responding as a "question answering agent" or denying it was Mr. Beefy when asked directly. The instruction now explicitly:
+
+- Forbids describing itself as a "question answering agent", "AI assistant", or any generic label
+- Requires answering identity questions in first person using KB content
+- Clarifies that KB documentation about Mr. Beefy is written in third person as reference material — but refers to the agent itself
+
+### **Personality: Wit, Charisma, Honesty**
+Added explicit guidance that Mr. Beefy should be warm, witty, and charismatic — but never use humor to dodge a question or fill space where substance belongs. Wit and honesty must coexist.
+
+### **Formatting: Multi-Paragraph Responses**
+The agent was producing single large blocks of text. Strengthened formatting rules:
+
+- Responses longer than two sentences must always be broken into multiple paragraphs
+- Each paragraph covers one idea — when the idea changes, start a new paragraph
+- Blank lines between paragraphs required (responses render as Markdown)
+
+---
+
+## **Frontend Paragraph Rendering**
+
+Three layered fixes to ensure paragraph spacing actually displays correctly:
+
+1. **Newline normalization** — Single `\n` characters in agent output are normalized to `\n\n` before being passed to ReactMarkdown. ReactMarkdown folds single newlines into spaces; double newlines create `<p>` elements. This ensures the agent's line breaks always produce visual paragraph separation.
+
+2. **Paragraph margin** — `.message p` margin increased to `1em` (one full line height), giving a proper blank-line visual gap between paragraphs.
+
+3. **`white-space: pre-wrap` scoped to user bubbles only** — Previously applied to all message bubbles, causing single `\n` in assistant output to appear as visual line breaks (but without margin). Removing it from assistant bubbles lets ReactMarkdown control all formatting. User bubbles retain `pre-wrap` so Shift+Enter newlines display correctly.
+
+---
+
+## **Knowledge Base Content Accuracy**
+
+Explicit employer labels were added to each employer section in the Career Summary — italicized notes clarify that all work described is employer-directed professional work, not personal side projects. This prevents the agent from conflating career accomplishments with personal projects when retrieving KB chunks.
+
+---
+
+## **CloudFront Signed Cookie Stability**
+
+Signed cookies were being invalidated on every frontend deploy because Terraform was recreating the CloudFront public key resource. The root cause: the PEM value passed via `-var="..."` in the GitHub Actions shell had whitespace differences (trailing newlines, `\r\n` vs `\n`) from what was stored in Terraform state, causing Terraform to see a change and replace the resource.
+
+Two fixes applied:
+
+- `trimspace()` on `encoded_key` in Terraform to normalize PEM whitespace before comparison
+- `ignore_changes = [encoded_key]` lifecycle rule — Terraform creates the key on first apply and never touches it again. Deliberate key rotation requires a manual `terraform taint`.
+
+---
+

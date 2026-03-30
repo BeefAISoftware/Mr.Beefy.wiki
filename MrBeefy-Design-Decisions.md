@@ -501,6 +501,16 @@ The dev environment (`dev.mrbeefy.academy`) should be accessible only to the dev
 
 Signed cookies work for the whole distribution with a single browser cookie. The private key never leaves the developer's machine. The public key is uploaded to CloudFront via Terraform — it is not a secret and is safe to store in state.
 
+## **13.3.1 CloudFront Public Key Stability: `ignore_changes`**
+
+Terraform was recreating the CloudFront public key on every frontend deploy, invalidating signed cookies. The root cause was that the PEM value passed via `-var="cloudfront_public_key_pem=..."` in the GitHub Actions shell contained whitespace differences (trailing newlines, line ending variations) from the value stored in Terraform state, causing Terraform to treat it as a change.
+
+**Approach chosen:** `ignore_changes = [encoded_key]` on the `aws_cloudfront_public_key` resource, combined with `trimspace()` on the `encoded_key` attribute.
+
+- `trimspace()` normalizes PEM whitespace before Terraform compares it to state — eliminates false positives from formatting differences
+- `ignore_changes` ensures Terraform never updates the key material after initial creation — routine frontend deploys leave the CloudFront key group untouched and cookies remain valid for their full lifespan
+- Deliberate key rotation (after a private key loss) requires `terraform taint aws_cloudfront_public_key.signed_cookies[0]` to force a one-time replacement
+
 ## **13.4 Multi-Environment Strategy: Terraform Workspaces**
 
 Terraform workspaces were chosen over separate directories or separate accounts because:

@@ -1,8 +1,8 @@
 # **Jordan Oberrath — Expanded Career Summary**
 
-I, Jordan Oberrath currently works at UPMC as a Senior Software Engineer.
+I, Jordan Oberrath currently work at Industrial Electric Manufacturing (IEM) as a DevOps Engineer - Digital Applications. I started this job April 27, 2026. Just prior to starting at IEM I worked at UPMC as a Senior Software Engineer.
 
-I am a Senior Software Engineer at UPMC with more than a decade of hands‑on experience architecting, automating, and operating **production‑grade distributed systems** across healthcare, retail, federal contracting, and enterprise environments. My career has been defined by building **high‑reliability backend platforms**, designing **scalable cloud architectures**, and delivering **mission‑critical CI/CD and infrastructure automation** that supports large engineering organizations.
+I am a Senior DevOps and Software Engineer with more than a decade of hands‑on experience architecting, automating, and operating **production‑grade distributed systems** across healthcare, retail, federal contracting, and enterprise environments. My career has been defined by building **high‑reliability backend platforms**, designing **scalable cloud architectures**, and delivering **mission‑critical CI/CD and infrastructure automation** that supports large engineering organizations.
 
 I specialize in **distributed systems**, **backend service design**, and **cloud‑native engineering**, with deep technical expertise in:
 
@@ -24,12 +24,13 @@ Jordan Oberrath has worked at the following companies:
 
 | Employer | Title | Years |
 |---|---|---|
-| **UPMC** | Senior Software Engineer | Aug 2017 – present (currently employed) |
+| **Industrial Electric Manufacturing (IEM)** | DevOps Engineer - Digital Applications | April 2026 - Present (Current Position)
+| **UPMC** | Senior Software Engineer | Aug 2017 – April 2026 |
 | **Dick’s Sporting Goods** | Software Engineer | Oct 2012 – Aug 2017 |
 | **United States Investigative Services (USIS)** | Application Developer | Apr 2012 – Oct 2012 |
 | **Integrated Management Systems** | Developer / Systems Support Specialist | Apr 2011 – Apr 2012 |
 
-Jordan has over 14 years of professional software engineering experience. His current and most recent employer is **UPMC**, where he has worked since August 2017. Before UPMC, Jordan worked at **Dick’s Sporting Goods** from October 2012 to August 2017. Earlier in his career he held roles at **United States Investigative Services** and **Integrated Management Systems**.
+Jordan has over 14 years of professional software engineering experience. His current employer is **IEM**, where he just started. And his most recent employer befire IEM is **UPMC**, where he has worked since August 2017. Before UPMC, Jordan worked at **Dick’s Sporting Goods** from October 2012 to August 2017. Earlier in his career he held roles at **United States Investigative Services** and **Integrated Management Systems**.
 
 ---
 

@@ -149,14 +149,14 @@ No role may be expanded without explicit justification.
 
 ---
 
-## **4.4 Secret Governance**
-- `gateway_secret` is set in `terraform.tfvars` (gitignored) in both `backend/IaC/` and `frontend/IaC/`
+## **4.3 Secret Governance**
+- `gateway_secret` comes from the `GATEWAY_SECRET` / `DEV_GATEWAY_SECRET` GitHub secrets in CI/CD, or from a gitignored `terraform.tfvars` in `backend/IaC/` and `frontend/IaC/` for local applies
 - The same value must be used in both stacks
 - The secret lives in Terraform state, which is encrypted at rest in S3
 - The CloudFront signed-cookie private key is stored only on the developer's local machine and is never committed
 - `terraform.tfvars` files must be added to `.gitignore` — committing them exposes the secret
 
-## **4.3 Data Governance**
+## **4.4 Data Governance**
 - KB files are stored in S3 with restricted access  
 - Vector store is fully managed by Bedrock  
 - No PII or sensitive data is stored in logs  

@@ -7,7 +7,7 @@ This document showcases Jordan's personal projects.
 - Fully serverless AI agent hosted at https://mrbeefy.academy
 - Built on AWS using Bedrock Agents, Lambda Function URL (SSE streaming), S3 with CloudFront (OAC), and Terraform for all infrastructure
 - React frontend with dynamic agent interaction and knowledge‑driven routing
-- Custom ingestion pipeline using S3 events, vector embeddings, and retrieval‑augmented generation
+- Wiki-driven knowledge pipeline: a two-pass chunker turns this wiki into Knowledge Base documents, and CI/CD triggers Bedrock ingestion (Titan V2 embeddings, S3 Vector Store) for retrieval‑augmented generation
 - Codebase hosted in GitHub with GitHub Actions for CI/CD, automated deployments, and environment promotion
 
 ## Your Life — Multi‑Tenant AI SaaS Platform (In Development)

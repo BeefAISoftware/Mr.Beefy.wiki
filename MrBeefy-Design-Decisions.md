@@ -91,8 +91,7 @@ Two real-time delivery options were considered:
 
 | Option | Why rejected |
 |---|---|
-| WebSocket (API Gateway) | Bidirectional connection management, connection state, reconnect logic — all unnecessary overhead for one-way server→client delivery |
-| WebSocket (API Gateway) | API Gateway WebSocket adds cost per connection-minute on top of per-message fees |
+| WebSocket (API Gateway) | Bidirectional connection management, connection state, and reconnect logic are unnecessary overhead for one-way server→client delivery, and API Gateway WebSocket adds cost per connection-minute on top of per-message fees |
 
 SSE (Server-Sent Events) over a regular `POST` request is the right fit here:
 - One-way delivery (server → browser) matches the use case exactly
@@ -172,8 +171,9 @@ Lambda receives:
 - `AGENT_ID`
 - `AGENT_ALIAS_ID`
 - `KB_ID`
+- `GATEWAY_SECRET`
 
-`AGENT_ALIAS_ID` and `KB_ID` are placeholders in Terraform; CI/CD overwrites them with real values after alias creation and KB setup.
+`AGENT_ALIAS_ID` and `KB_ID` are placeholders in Terraform; CI/CD overwrites them with real values after alias creation and KB setup. Because that update replaces the whole variable set, CI/CD re-supplies `AGENT_ID` and `GATEWAY_SECRET` at the same time.
 
 ---
 
@@ -478,9 +478,9 @@ The raw Lambda Function URL (`https://{id}.lambda-url.us-east-1.on.aws`) is publ
 
 The secret header is simple, free, and effective for a single-API use case.
 
-## **13.2 Secret Management: terraform.tfvars (Gitignored)**
+## **13.2 Secret Management: GitHub Secrets (CI/CD) + Gitignored tfvars (Local)**
 
-The `gateway_secret` value is set via `terraform.tfvars` in each IaC directory. These files are gitignored and never committed. The value is stored in Terraform state (already encrypted at rest in S3 with DynamoDB locking) and injected into the Lambda environment by Terraform.
+In CI/CD, the `gateway_secret` value comes from the `GATEWAY_SECRET` (prod) or `DEV_GATEWAY_SECRET` (dev) GitHub secret and is passed to Terraform with `-var`. For local applies, it is set via a gitignored `terraform.tfvars` in each IaC directory. Neither is ever committed. The value is stored in Terraform state (already encrypted at rest in S3 with DynamoDB locking) and injected into the Lambda environment by Terraform.
 
 This avoids SSM costs and complexity for a personal project while keeping the secret out of source control.
 

@@ -116,7 +116,7 @@ The browser reads chunks via `fetch` + `ReadableStream` and appends tokens to th
   - `AGENT_ID`
   - `AGENT_ALIAS_ID` (updated by CI/CD after alias creation)
   - `KB_ID` (updated by CI/CD after KB setup)
-  - `GATEWAY_SECRET` (set by Terraform from `terraform.tfvars`, never committed)
+  - `GATEWAY_SECRET` (from the `GATEWAY_SECRET` / `DEV_GATEWAY_SECRET` GitHub secret, passed to Terraform by CI/CD; `terraform.tfvars` only for local applies; never committed)
 
 ## **4.2 Lambda IAM Role**
 Permissions include:
@@ -303,7 +303,7 @@ The raw Lambda Function URL (`https://{id}.lambda-url.us-east-1.on.aws`) is prot
 
 - CloudFront injects `x-cloudfront-secret` on every request forwarded to the API origin
 - Lambda validates the header and returns 403 if it is absent or does not match `GATEWAY_SECRET`
-- The secret is set via `terraform.tfvars` (gitignored) and never committed to the repository
+- The secret comes from GitHub secrets in CI/CD (or a gitignored `terraform.tfvars` for local applies) and is never committed to the repository
 
 ---
 

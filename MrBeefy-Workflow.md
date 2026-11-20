@@ -273,7 +273,8 @@ Add all three:
 |---|---|
 | `AWS_ACCESS_KEY_ID` | IAM user in AWS Console → Security credentials |
 | `AWS_SECRET_ACCESS_KEY` | Same IAM user — only shown once at creation |
-| `GATEWAY_SECRET` | The value you generated in step 9.1 |
+| `GATEWAY_SECRET` | The value you generated in step 9.1 (prod) |
+| `DEV_GATEWAY_SECRET` | A separate value generated the same way, for the dev environment |
 
 > **Never** put these values in code or commit them to the repository.
 

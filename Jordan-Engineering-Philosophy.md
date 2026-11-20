@@ -67,8 +67,6 @@ A system without visibility is a system waiting to fail.
 I design with observability as a first‑class requirement:
 
 - Lambda logs  
-- API Gateway access logs  
-- API Gateway execution logs  
 - CloudFront metrics  
 - KB ingestion status  
 - Bedrock invocation metrics  

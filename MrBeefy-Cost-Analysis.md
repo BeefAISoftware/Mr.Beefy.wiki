@@ -14,7 +14,7 @@ Claude 3.5 Haiku is the primary cost driver. It is charged per token regardless 
 | Metric | Rate |
 |---|---|
 | Input tokens | ~$0.0008 / 1K tokens |
-| Output tokens | ~$0.0032 / 1K tokens |
+| Output tokens | ~$0.004 / 1K tokens |
 
 **Per chat request estimate:**
 
@@ -27,8 +27,8 @@ A typical exchange involves:
 | Component | Tokens | Cost |
 |---|---|---|
 | Input (prompt + context) | ~1,200 | ~$0.00096 |
-| Output (response) | ~400 | ~$0.00128 |
-| **Per request total** | | **~$0.0022** |
+| Output (response) | ~400 | ~$0.0016 |
+| **Per request total** | | **~$0.0026** |
 
 Richer KB content and longer conversations increase this. Complex multi-turn queries can reach $0.005–$0.01 per exchange.
 
@@ -123,9 +123,9 @@ Fixed cost: **$0.50/month** regardless of traffic.
 | Tier | Chat Requests/Month | Bedrock | Lambda | CloudFront | Route53 | **Total** |
 |---|---|---|---|---|---|---|
 | Idle | 0 | $0.00 | $0.00 | $0.00 | $0.50 | **~$0.50** |
-| Light | 100 | $0.22 | $0.004 | <$0.01 | $0.50 | **~$0.75** |
-| Medium | 1,000 | $2.20 | $0.04 | $0.05 | $0.50 | **~$2.80** |
-| Heavy | 10,000 | $22.00 | $0.40 | $0.30 | $0.50 | **~$23.00** |
+| Light | 100 | $0.26 | $0.004 | <$0.01 | $0.50 | **~$0.80** |
+| Medium | 1,000 | $2.60 | $0.04 | $0.05 | $0.50 | **~$3.20** |
+| Heavy | 10,000 | $26.00 | $0.40 | $0.30 | $0.50 | **~$27.00** |
 
 **Bedrock is 90%+ of cost at any meaningful usage level.** Everything else is noise.
 
@@ -216,7 +216,7 @@ Claude 3.5 Haiku was chosen because it offers strong reasoning quality for agent
 
 ## **5.5 Titan V2 for Embeddings**
 
-Titan V2 is among the cheapest embedding models on Bedrock at $0.00002/1K tokens. The full KB ingestion costs ~$0.001 per run. There is no cost incentive to use a different model, and Titan V2 integrates natively with S3 Vector Store.
+Titan V2 is among the cheapest embedding models on Bedrock at $0.00002/1K tokens. The full KB ingestion costs ~$0.002 per run. There is no cost incentive to use a different model, and Titan V2 integrates natively with S3 Vector Store.
 
 **Decision:** Titan V2. Native integration + negligible cost.
 
@@ -245,7 +245,7 @@ Multi-account setups provide stronger isolation but add cross-account IAM comple
 | Lambda reserved concurrency | Cap concurrent Lambda invocations | Limits runaway usage |
 | CloudWatch anomaly detection | Alert on unusual Lambda invocation spikes | No cost |
 
-At personal/portfolio scale, the risk of unexpected cost is low — a viral moment hitting 10,000 chats in a month would cost ~$23, which is acceptable. Budgets and alerts are still good hygiene.
+At personal/portfolio scale, the risk of unexpected cost is low — a viral moment hitting 10,000 chats in a month would cost ~$27, which is acceptable. Budgets and alerts are still good hygiene.
 
 ## **6.3 What Would Drive Costs Up**
 

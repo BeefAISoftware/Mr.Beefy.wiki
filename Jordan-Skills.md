@@ -54,7 +54,8 @@
 - Cloud resource automation and lifecycle management  
 
 ### **Cloud Governance & Operations**
-- Identity and access management  
+- Identity and access management (Microsoft Entra ID SSO, app roles, OIDC federated workload identities)  
+- SOX-aligned change management and release controls  
 - Environment standardization  
 - Configuration enforcement  
 - Cloud security posture awareness  
@@ -97,7 +98,7 @@
 - Foundation model integration (Claude 3.5 Haiku, SageMaker models)
 
 ### **Serverless Architecture**
-- AWS Lambda (Node.js / Python)  
+- AWS Lambda (Node.js / Python), including Function URLs with response streaming (SSE)  
 - API Gateway (HTTP API)  
 - CloudFront routing and behaviors (OAC)  
 - S3 static hosting with OAC  
@@ -107,7 +108,7 @@
 - Agent lifecycle management  
 - KB ingestion pipelines  
 - Multi‑layered serverless architectures  
-- Frontend → CloudFront → API Gateway → Lambda → Bedrock flows  
+- Frontend → CloudFront → Lambda Function URL (SSE streaming) → Bedrock flows  
 - Deterministic, reproducible AI infrastructure  
 
 ---
@@ -136,7 +137,7 @@
 - Logging strategies  
 - Metrics and dashboards  
 - Distributed tracing concepts  
-- CloudWatch logs and API Gateway execution logs  
+- CloudWatch logs and metrics  
 - Azure Monitor, App Insights  
 
 ### **Reliability Engineering**
@@ -177,9 +178,17 @@
 - Ongoing ML and PyTorch study  
 - Understanding of ML workflows, model evaluation, and data preparation  
 
-### **AI Engineering Expansion**n- Building AI‑native systems  
+### **AI Engineering Expansion**
+- Building AI‑native systems  
 - Integrating LLMs into production environments  
 - Designing retrieval pipelines and agent workflows  
+
+### **Agentic Engineering**
+- Claude Code as a day-to-day engineering partner for building and operating production systems  
+- Authoring Claude Code plugins, skills, and hooks that encode team runbooks and workflows  
+- Designing platforms where non-developers build applications with AI coding agents, with guardrails and review  
+- Cost-aware agent automation: cheap deterministic checks first, AI only when needed  
+- AI usage tracking and reporting  
 
 ---
 
@@ -208,7 +217,7 @@
 ### **AI Agent Platform (Mr. Beefy)**
 - Architected a full serverless AI platform  
 - Built Bedrock Agent + KB + vector store integration  
-- Designed CloudFront → API Gateway → Lambda → Bedrock flow  
+- Designed CloudFront → Lambda Function URL → Bedrock flow with token-by-token SSE streaming  
 - Implemented IaC + CI/CD automation  
 - Created a complete documentation and governance system  
 

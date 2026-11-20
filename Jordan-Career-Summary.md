@@ -1,6 +1,6 @@
 # **Jordan Oberrath — Expanded Career Summary**
 
-I, Jordan Oberrath currently work at Industrial Electric Manufacturing (IEM) as a DevOps Engineer - Digital Applications. I started this job April 27, 2026. Just prior to starting at IEM I worked at UPMC as a Senior Software Engineer.
+I, Jordan Oberrath, currently work at Industrial Electric Manufacturing (IEM) as the **RAD Lead**, leading the company's RAD (Rapid Application Development) team. I started this job April 27, 2026. Just prior to starting at IEM I worked at UPMC as a Senior Software Engineer.
 
 I am a Senior DevOps and Software Engineer with more than a decade of hands‑on experience architecting, automating, and operating **production‑grade distributed systems** across healthcare, retail, federal contracting, and enterprise environments. My career has been defined by building **high‑reliability backend platforms**, designing **scalable cloud architectures**, and delivering **mission‑critical CI/CD and infrastructure automation** that supports large engineering organizations.
 
@@ -14,7 +14,7 @@ I specialize in **distributed systems**, **backend service design**, and **cloud
 - **Cloud provisioning, governance, and environment automation** across Azure and cloud‑agnostic patterns applicable to AWS/GCP  
 - **Observability, diagnostics, rollout safety, and incident response** for real‑time, high‑throughput systems  
 
-Across my roles, I’ve consistently delivered **large‑scale, high‑impact engineering initiatives using Agile practices**.
+Across my roles, I’ve consistently delivered **large‑scale, high‑impact engineering initiatives using Agile practices**. At IEM I’ve added **agentic engineering** to that toolkit, using AI coding agents to build and operate internal platforms with a very small team.
 
 ---
 
@@ -24,27 +24,30 @@ Jordan Oberrath has worked at the following companies:
 
 | Employer | Title | Years |
 |---|---|---|
-| **Industrial Electric Manufacturing (IEM)** | DevOps Engineer - Digital Applications | April 2026 - Present (Current Position)
+| **Industrial Electric Manufacturing (IEM)** | RAD Lead | April 2026 - Present (Current Position)
 | **UPMC** | Senior Software Engineer | Aug 2017 – April 2026 |
 | **Dick’s Sporting Goods** | Software Engineer | Oct 2012 – Aug 2017 |
 | **United States Investigative Services (USIS)** | Application Developer | Apr 2012 – Oct 2012 |
 | **Integrated Management Systems** | Developer / Systems Support Specialist | Apr 2011 – Apr 2012 |
 
-Jordan has over 14 years of professional software engineering experience. His current employer is **IEM**, where he just started. And his most recent employer befire IEM is **UPMC**, where he has worked since August 2017. Before UPMC, Jordan worked at **Dick’s Sporting Goods** from October 2012 to August 2017. Earlier in his career he held roles at **United States Investigative Services** and **Integrated Management Systems**.
+Jordan has over 14 years of professional software engineering experience. His current employer is **IEM**, where he has been the RAD Lead since April 2026. His employer before IEM was **UPMC**, where he worked from August 2017 to April 2026. Before UPMC, Jordan worked at **Dick’s Sporting Goods** from October 2012 to August 2017. Earlier in his career he held roles at **United States Investigative Services** and **Integrated Management Systems**.
 
 ---
 
-## Most recent accomplishments (last two jobs)
+## Most recent accomplishments (last three jobs)
 
-### UPMC — Azure DevOps Platform Engineering (most recent accomplishment)
-My most recent accomplishment at UPMC involved delivering the first Azure‑based infrastructure and deployment pipeline on a newly formed DevOps Engineering team created by merging my former on‑premises DevOps team with the Consumer Technology cloud team. Historically, my team focused on OpenShift and on‑premises workloads, while the cloud team worked exclusively in Azure. When a new .NET 8 application—consisting of worker services and APIs—was approved for deployment as Azure Container Apps, I was responsible for building the entire foundation needed to support it.
+### IEM — Agentic internal platforms and release automation (current job)
+At IEM, my biggest accomplishment so far is building, largely agentically, an internal platform that lets employees outside of IT describe the tool they need, build it with an AI coding agent, and safely host it for their coworkers. It has SSO-only access, per-app roles, reviewed promotion to production, and zero-downtime deploys. Several business-built apps are already in daily production use. Alongside it, I took the company’s core quoting and configuration application from manual deployments to fully automated, build-once pipelines across every environment. I also built a Claude Code work-management plugin that the team uses to track every workstream and follow-up.
+
+### UPMC — Azure DevOps Platform Engineering (final accomplishment at UPMC)
+My final accomplishment at UPMC involved delivering the first Azure‑based infrastructure and deployment pipeline on a newly formed DevOps Engineering team created by merging my former on‑premises DevOps team with the Consumer Technology cloud team. Historically, my team focused on OpenShift and on‑premises workloads, while the cloud team worked exclusively in Azure. When a new .NET 8 application—consisting of worker services and APIs—was approved for deployment as Azure Container Apps, I was responsible for building the entire foundation needed to support it.
 
 Because our existing DevOps template repositories had no Infrastructure‑as‑Code patterns for Azure Container App Managed Environments or Azure Container Apps themselves, my first task was to design and implement these templates from scratch. This required aligning with company policies, architectural standards, and established conventions within our template repos, including naming rules, structural layout, and coding practices such as using typed parameter objects in Bicep for complex configurations.
 
 Once the IaC patterns were in place, I built the CI/CD pipeline that provisions the application’s managed environment and deploys its first two container apps. This work not only enabled the new application to move forward but also established reusable patterns that the broader organization can now adopt for future Azure Container Apps workloads; representing a significant step in unifying the on‑premises and cloud engineering practices, and providing a modern, scalable deployment model that didn’t exist before.
 
-### Dick's Sporting Goods — RFID Firearms & Footwear Systems (most recent accomplishment)
-My most recent accomplishment at Dick's Sporting Goods was implementing an RFID‑based firearms management system that dramatically improved the speed and accuracy of required inventory tracking in stores. Firearms sellers must perform multiple compliance checks each day, and the existing manual process was slow and error‑prone. I provided senior developer guidance to the Firearms Management team across their entire stack, including the .NET and SQL Server backend, the ASP.NET/C# intranet application, the Windows CE and Android mobile applications, and the integrations with Motorola’s proprietary RFID‑scanning software.
+### Dick's Sporting Goods — RFID Firearms & Footwear Systems (final accomplishment at Dick's)
+My final accomplishment at Dick's Sporting Goods was implementing an RFID‑based firearms management system that dramatically improved the speed and accuracy of required inventory tracking in stores. Firearms sellers must perform multiple compliance checks each day, and the existing manual process was slow and error‑prone. I provided senior developer guidance to the Firearms Management team across their entire stack, including the .NET and SQL Server backend, the ASP.NET/C# intranet application, the Windows CE and Android mobile applications, and the integrations with Motorola’s proprietary RFID‑scanning software.
 
 I also served as the lead engineer responsible for architecting the RFID solution for the shoe department. I took the technical and operational lessons learned from the firearms RFID project—such as optimizing tag‑read reliability, refining data‑flow patterns between mobile devices and backend services, and improving how inventory events were captured and reconciled—and used them to design a more streamlined, efficient workflow for footwear inventory. We had just completed the first store implementation when I moved on to UPMC.
 
@@ -81,8 +84,48 @@ The permanent fix was ultimately a combination of updating the third‑party lib
 
 ---
 
+## Industrial Electric Manufacturing (IEM) — RAD Lead
+**April 2026 – Present (current position)**
+*All work described in this section was performed as a professional employee of IEM. These are employer-directed engineering projects, not personal side projects.*
+
+I lead IEM's RAD (Rapid Application Development) team, owning architecture, release engineering, security posture, and the relationships with the IT, security, and business teams the work depends on. Much of what the team has shipped was built **agentically**: I use Claude Code as a day-to-day engineering partner while I set the architecture, the guardrails, and the review bar.
+
+### Release Automation for a Business-Critical Application
+- Took the company's core quoting and product-configuration web application from hands-on, manual deployments to fully automated GitHub Actions pipelines for dev, staging, hotfix, and production.
+- Introduced a **build once, promote the same artifact** model, so production always runs exactly the build that was tested, along with automated database migrations and a pre-deploy database backup as a safety net.
+- Automated the promotion of changes across the application's many dependency repositories, turning a tedious, error-prone release chore into a repeatable step.
+- Root-caused a production CPU and memory starvation problem to resources that were never released between redeploys, and shipped the fix through the hotfix path.
+- Reused the same build-once, approve-to-promote release pattern for another internal platform.
+
+### Internal AI Application-Building Platform
+- Designed and built an internal platform that lets employees outside of IT describe the tool they need and build it with an AI coding agent, then host it for their coworkers. This turns business ideas into working applications in days instead of months.
+- The platform guides each "builder" through planning, building, previewing, reporting issues, and promoting to production through reviewed pull requests, with zero-downtime (blue/green) deploys and health checks. Several business-built apps are now in daily production use.
+- Added reusable **building blocks** (databases, connectors to other company systems, issue reporting) so builders can add capabilities safely without ever handling credentials.
+- Built per-run AI token usage tracking and reporting, giving leadership clear visibility into AI usage.
+
+### Agentic Engineering & Productivity Tooling
+- Built a work-management plugin for Claude Code that keeps a running index of every workstream, follow-up, due date, and blocker. It pulls signals from email, chat, Jira, meetings, and GitHub, opens each day with an agenda, and publishes a live dashboard. It is shared with the team through an internal plugin marketplace.
+- Turned recurring operational runbooks (deployments, promotions, remote service operations) into reusable agent skills, so routine work is fast, consistent, and auditable.
+- Designed automation to be cost-efficient: inexpensive, no-AI checks run first, and an AI agent is only invoked when there is real work to do.
+
+### Security, Compliance & Change Management
+- Worked with the company's IT compliance team to align our release process with **SOX change-management controls**: a protected production branch, required non-author approval, and auditable, pipeline-only deployments.
+- Enforced SSO-only sign-in through Microsoft Entra ID, per-application role-based access, short sessions, security headers, and a shared-workstation kiosk mode for the plant floor.
+- Replaced long-lived deployment secrets with federated (OIDC) workload identities and least-privilege roles, and used managed certificates and key vaults for TLS and secrets.
+- Partnered with the security team on identity and access reviews, security reviews of employee-built tools before IT-managed rollout, and the cleanup of secrets flagged by code scanning.
+- Follow the company's formal change process for production changes, and treat production as read-only unless a specific change has been approved.
+
+### Leadership & Relationship Building
+- Lead the RAD team: setting architectural direction, reviewing pull requests, coordinating releases, and writing clear plans and decision documents for leadership.
+- Serve as the bridge between the development team and the infrastructure, cloud, network, security, and project-management teams, writing well-scoped requests and seeing them through to completion.
+- Onboard and support employee builders across departments, turn their issue reports into fixes, and keep them informed at every step.
+- Lead infrastructure modernization, including splitting an end-of-support shared application server into dedicated servers and setting consistent standards for new servers.
+- Take colleagues' AI proofs of concept (such as an AI integration with the IT service desk) and turn them into hosted, secured, supportable services.
+
+---
+
 ## UPMC — Senior Software Engineer
-**Aug 2017 – Present (currently employed)**
+**Aug 2017 – April 2026**
 *All work described in this section was performed as a professional employee of UPMC. These are employer-directed engineering projects, not personal side projects.*
 
 ### SaaS Platform & Product Context
@@ -229,7 +272,8 @@ In addition to my established background in distributed systems and cloud automa
 - Serverless AI backends  
 - CloudFront‑routed API architectures  
 - Fully automated IaC + CI/CD AI platforms  
-- Use of agent‑enabled AI orchestration frameworks like ClaudeCode and GitHub Copilot for automation and development acceleration
+- Use of agent‑enabled AI orchestration frameworks like Claude Code and GitHub Copilot for automation and development acceleration  
+- Agentic development of production internal platforms at IEM, including an AI app-building platform for non-developers and agent tooling (plugins, skills, automations) for the team
 
 This work demonstrates end‑to‑end ownership of a modern AI system — architecture, infrastructure, backend, frontend, automation, and documentation.
 
